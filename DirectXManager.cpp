@@ -1,6 +1,12 @@
 #include "DirectXManager.h"
 
 // --- ADDITIONAL INCLUDES ---
+#pragma comment(lib, "d3d11.lib")
+#pragma comment(lib, "d3d10.lib")
+#pragma comment(lib, "dxgi.lib")
+#pragma comment(lib, "d3dcompiler.lib")
+
+#include <d3d11.h>
 #include <Effects.h>	// for EffectFactory
 #include "Window.h"
 #include "Settings.h"
@@ -60,7 +66,7 @@ DirectXManager::~DirectXManager()
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	CORE FUNCTIONS											//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-bool DirectXManager::Initialize(int screenWidth, int screenHeight, bool vsync, HWND hwnd, bool isFullscreen, float screenDepth, float screenNear)
+bool DirectXManager::Initialize(int screenWidth, int screenHeight, bool vsync, void* hwnd, bool isFullscreen, float screenDepth, float screenNear)
 {
 	HRESULT result;
 	IDXGIFactory* factory;
@@ -189,7 +195,7 @@ bool DirectXManager::Initialize(int screenWidth, int screenHeight, bool vsync, H
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 
 	// Set the handle for the window to render to
-	swapChainDesc.OutputWindow = hwnd;
+	swapChainDesc.OutputWindow = static_cast<HWND>(hwnd);
 
 	// Turn multisampling off
 	swapChainDesc.SampleDesc.Count = 1;
@@ -227,7 +233,7 @@ bool DirectXManager::Initialize(int screenWidth, int screenHeight, bool vsync, H
 		return false;
 
 	// Disable Alt+Enter shortcut
-	swapChainFactory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
+	swapChainFactory->MakeWindowAssociation(static_cast<HWND>(hwnd), DXGI_MWA_NO_ALT_ENTER);
 	swapChainFactory->Release();
 	swapChainFactory = nullptr;
 
@@ -343,7 +349,7 @@ bool DirectXManager::Initialize(int screenWidth, int screenHeight, bool vsync, H
 	m_viewport.TopLeftY = 0.0f;
 
 	// Create the viewport
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	m_deviceContext->RSSetViewports(1, reinterpret_cast<const D3D11_VIEWPORT*>(&m_viewport));
 
 	/*
 	// Setup the projection matrix
@@ -473,7 +479,7 @@ void DirectXManager::EndScene()
 void DirectXManager::ResetViewPort()
 {
 	// Set the viewport
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	m_deviceContext->RSSetViewports(1, reinterpret_cast<const D3D11_VIEWPORT*>(&m_viewport));
 }
 
 void DirectXManager::EnableZBuffer(bool enable)

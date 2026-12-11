@@ -1,12 +1,7 @@
 #pragma once
 
 // --- INCLUDES ---
-#pragma comment(lib, "d3d11.lib")
-#pragma comment(lib, "d3d10.lib")
-#pragma comment(lib, "dxgi.lib")
-#pragma comment(lib, "d3dcompiler.lib")
 
-#include <d3d11.h>
 
 // --- CONSTANTS ---
 
@@ -30,6 +25,26 @@ namespace DirectX
 	}
 }
 
+struct IDXGISwapChain;
+struct ID3D11Device;
+struct ID3D11DeviceContext;
+struct ID3D11RenderTargetView;
+struct ID3D11Texture2D;
+struct ID3D11DepthStencilState;
+struct ID3D11DepthStencilView;
+struct ID3D11RasterizerState;
+struct ID3D11BlendState;
+
+struct ViewportData
+{
+	float TopLeftX{ 0.0f };
+	float TopLeftY{ 0.0f };
+	float Width{ 0.0f };
+	float Height{ 0.0f };
+	float MinDepth{ 0.0f };
+	float MaxDepth{ 1.0f };
+};
+
 class DirectXManager
 {
 // - INTERFACE -
@@ -38,7 +53,7 @@ public:
 	~DirectXManager();
 
 	// --- CORE FUNCTIONS ---
-	bool Initialize(int screenWidth, int screenHeight, bool vsync, HWND hwnd, bool isFullscreen, float screenDepth, float screenNear);
+	bool Initialize(int screenWidth, int screenHeight, bool vsync, void* hwnd, bool isFullscreen, float screenDepth, float screenNear);
 	// void Update();
 	// void Render();
 
@@ -130,7 +145,7 @@ private:
 	//DXMATRIX m_projectionMatrix;
 	//DXMATRIX m_worldMatrix;
 	//DXMATRIX m_orthoMatrix;
-	D3D11_VIEWPORT m_viewport{ NULL };
+	ViewportData m_viewport{};
 
 	double m_refreshRate = 0.0;
 

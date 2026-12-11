@@ -1,7 +1,7 @@
 #pragma once
 
 // --- INCLUDES ---
-#include "DXMath.h"
+#include "EngineMath.h"
 
 // --- CONSTANTS ---
 
@@ -13,7 +13,6 @@
 
 
 // --- FORWARD DECLARATIONS ---
-class Camera;
 class UIPanel;
 class UIText;
 class UIImage;
@@ -64,6 +63,7 @@ private:
 
 	// --- PRIVATE FUNCTIONS ---
 	Application();
+	void RegisterDefaultActions();
 
 // - PROPERTIES -
 public:
@@ -93,9 +93,9 @@ private:
 	// --- PRIVATE STRUCTS & ENUMS ---
 	struct RenderMatrix
 	{
-		DXMATRIX worldMatrix;
-		DXMATRIX projectionMatrix;
-		DXMATRIX orthoMatrix;
+		Mat4x4 worldMatrix;
+		Mat4x4 projectionMatrix;
+		Mat4x4 orthoMatrix;
 	};
 
 	// --- PRIVATE COMPONENT STATES ---
@@ -104,7 +104,6 @@ private:
 
 	// --- PRIVATE COMPONENT DATA ---
 	RenderMatrix m_renderMatrix{};
-	Camera* m_camera{ nullptr };
 
 	WorldObject* m_testObject{ nullptr };
 

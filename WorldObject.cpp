@@ -5,12 +5,15 @@
 #include <Windows.h>
 #endif
 
+#include <d3d11.h>
+#include <DirectXMath.h>
 #include "Mesh.h"
 #include "Material.h"
 #include "Texture.h"
 #include "Shader.h"
 #include "ResourceManager.h"
 #include "DirectXManager.h"
+#include "Renderer.h"
 
 // --- MACROS & DEFINES ---
 
@@ -21,15 +24,15 @@
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	STATIC GLOBAL STATES & DATA								//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-DXMATRIX WorldObject::ms_viewMatrix = XMMatrixIdentity(); //XMMatrixMultiply(XMMatrixIdentity(), XMMatrixTranslation(0.0f, 0.0f, 1.0f));
-DXMATRIX WorldObject::ms_projectionMatrix = XMMatrixIdentity(); //XMMatrixOrthographicOffCenterLH(0.0f, (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, SCREEN_NEAR, SCREEN_DEPTH);
+Mat4x4 WorldObject::ms_viewMatrix = DirectX::XMMatrixIdentity();
+Mat4x4 WorldObject::ms_projectionMatrix = DirectX::XMMatrixIdentity();
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	CONSTRUCTORS & DESTRUCTOR								//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 WorldObject::WorldObject(Mesh* mesh, Material* material)
 {
-	m_worldMatrix = XMMatrixIdentity();
+	m_worldMatrix = DirectX::XMMatrixIdentity();
 	m_mesh = mesh;
 	m_material = material;
 }
@@ -56,18 +59,18 @@ void WorldObject::Update()
 		float pitch = m_rotation.x * oneDegree;
 		float yaw = m_rotation.y * oneDegree;
 		float roll = m_rotation.z * oneDegree;
-		DXFLOAT3 pivotPoint = m_mesh->GetPivotPoint();
-		DXMATRIX offset = XMMatrixTranslation(-pivotPoint.x, -pivotPoint.y, -pivotPoint.z);
-		DXMATRIX offsetBack = XMMatrixTranslation(pivotPoint.x, pivotPoint.y, pivotPoint.z);
+		Vec3 pivotPoint = m_mesh->GetPivotPoint();
+		Mat4x4 offset = DirectX::XMMatrixTranslation(-pivotPoint.x, -pivotPoint.y, -pivotPoint.z);
+		Mat4x4 offsetBack = DirectX::XMMatrixTranslation(pivotPoint.x, pivotPoint.y, pivotPoint.z);
 
-		DXMATRIX scale = XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-		DXMATRIX rotation = XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
-		DXMATRIX position = XMMatrixTranslation(m_position.x, m_position.y, m_position.z);
+		Mat4x4 scale = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+		Mat4x4 rotation = DirectX::XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
+		Mat4x4 position = DirectX::XMMatrixTranslation(m_position.x, m_position.y, m_position.z);
 
-		DXMATRIX worldMatrix = XMMatrixMultiply(scale, offset);
-		worldMatrix = XMMatrixMultiply(worldMatrix, rotation);
-		worldMatrix = XMMatrixMultiply(worldMatrix, offsetBack);
-		worldMatrix = XMMatrixMultiply(worldMatrix, position);
+		Mat4x4 worldMatrix = DirectX::XMMatrixMultiply(scale, offset);
+		worldMatrix = DirectX::XMMatrixMultiply(worldMatrix, rotation);
+		worldMatrix = DirectX::XMMatrixMultiply(worldMatrix, offsetBack);
+		worldMatrix = DirectX::XMMatrixMultiply(worldMatrix, position);
 		m_worldMatrix = worldMatrix;
 		Validate(UpdateFlag::UPDATE_POSITION);
 	}
@@ -78,6 +81,9 @@ void WorldObject::Render()
 	if (!Visibility)
 		return;
 
+	RENDEROBJECTDATA(m_mesh, m_material->GetTexture(), m_material->GetShader(), m_worldMatrix);
+
+	/*
 	unsigned int stride = sizeof(SPDNTVertex);
 	unsigned int offset = 0;
 
@@ -89,9 +95,11 @@ void WorldObject::Render()
 
 	m_material->GetShader()->SetShaderParameters(m_material->GetTexture()->GetShaderResource());
 	m_material->GetShader()->SetShaderParameters(m_worldMatrix, ms_viewMatrix, ms_projectionMatrix);
+	m_material->GetShader()->SetShaderParameters({ 1.0f, -0.3f, 0.2f }, { 1.0f, 1.0f, 1.0f, 1.0f });
 	m_material->GetShader()->Render(m_mesh->GetIndexCount());
-
+	
 	vertexBuffer = nullptr;
+	*/
 }
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //

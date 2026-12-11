@@ -2,6 +2,8 @@
 
 // --- ADDITIONAL INCLUDES ---
 #include "WorldObject.h"
+#include "Camera.h"
+#include "IControllable.h"
 #include "Deleters.h"
 
 // --- MACROS & DEFINES ---
@@ -20,11 +22,14 @@ WorldManager* WorldManager::ms_instance = nullptr;
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 WorldManager::WorldManager()
 {
+	m_activeCamera = CreateCamera(DEFAULT_CAMERA);
+	m_controlledObject = m_activeCamera;
 }
 
 WorldManager::~WorldManager()
 {
 	SAFE_DELETE_VECTOR(m_worldObjects);
+	SAFE_DELETE_MAP(m_cameraMap);
 }
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
@@ -96,10 +101,86 @@ bool WorldManager::ContainsObject(WorldObject* object)
 	return false;
 }
 
+Camera* WorldManager::CreateCamera(const std::wstring& name)
+{
+	if (ContainsCamera(name))
+		return m_cameraMap[name];
+
+	Camera* camera = new Camera();
+	m_cameraMap[name] = camera;
+	return camera;
+}
+
+Camera* WorldManager::CreateCamera(const std::wstring& name, const Vec3& position, const Vec3& rotation)
+{
+	if (ContainsCamera(name))
+		return m_cameraMap[name];
+
+	Camera* camera = new Camera(position, rotation);
+	m_cameraMap[name] = camera;
+	return camera;
+}
+
+bool WorldManager::DestroyCamera(const std::wstring& name)
+{
+	if (name == DEFAULT_CAMERA)
+		return false;
+
+	auto resource = m_cameraMap.find(name);
+	if (resource != m_cameraMap.end())
+	{
+		if (m_activeCamera == resource->second)
+		{
+			m_activeCamera = m_cameraMap[DEFAULT_CAMERA];
+		}
+		delete resource->second;
+		m_cameraMap.erase(name);
+		return true;
+	}
+	return false;
+}
+
+bool WorldManager::ContainsCamera(const std::wstring& name)
+{
+	auto resource = m_cameraMap.find(name);
+	if (resource != m_cameraMap.end())
+	{
+		return true;
+	}
+	return false;
+}
+
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	GETTERS & SETTERS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
+Camera* WorldManager::GetCamera(const std::wstring& name)
+{
+	auto resource = m_cameraMap.find(name);
+	if (resource != m_cameraMap.end())
+	{
+		return resource->second;
+	}
+	return nullptr;
+}
 
+void WorldManager::SetActiveCamera(const std::wstring& name)
+{
+	if (name.empty())
+	{
+		m_activeCamera = m_cameraMap[DEFAULT_CAMERA];
+		return;
+	}
+
+	auto resource = m_cameraMap.find(name);
+	if (resource != m_cameraMap.end())
+	{
+		m_activeCamera = resource->second;
+	}
+	else
+	{
+		m_activeCamera = m_cameraMap[DEFAULT_CAMERA];
+	}
+}
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	STATIC CLASS API										//

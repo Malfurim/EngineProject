@@ -32,7 +32,7 @@ class UIButton : public UIPanel
 public:
 	// --- CONSTRUCTORS & DESTRUCTOR ---
 	UIButton();
-	UIButton(Position position, Size size);
+	UIButton(Vec2 position, Vec2 size);
 	~UIButton() override;
 
 	// --- CORE FUNCTIONS ---
@@ -48,15 +48,15 @@ public:
 	void SetFont(Font* font);
 	void SetFontSize(float size);
 	void SetFontSizeTotal(float size);
-	void SetFontColor(Color color);
+	void SetFontColor(Vec4 color);
 	void SetMaxLength(int length);
 
 	void SetImage(Texture* texture);
 	void SetImage(Texture* texture, ButtonState state);
-	void SetBackgroundColor(Color color);
-	void SetBackgroundColor(Color color, ButtonState state);
-	void SetBorderColor(Color color);
-	void SetBorderColor(Color color, ButtonState state);
+	void SetBackgroundColor(Vec4 color);
+	void SetBackgroundColor(Vec4 color, ButtonState state);
+	void SetBorderColor(Vec4 color);
+	void SetBorderColor(Vec4 color, ButtonState state);
 	void SetBorderSize(float size);
 
 	void EnableButton() { m_disabled = false; Invalidate(); }
@@ -143,8 +143,8 @@ private:
 	UIText* m_text{ nullptr };
 
 	Texture* m_texture[BUTTONSTATE_COUNT]{ nullptr };
-	Color m_backgroundColor[BUTTONSTATE_COUNT]{};
-	Color m_borderColor[BUTTONSTATE_COUNT]{};
+	Vec4 m_backgroundColor[BUTTONSTATE_COUNT]{};
+	Vec4 m_borderColor[BUTTONSTATE_COUNT]{};
 
 	// --- STATIC GLOBAL STATES ---
 	static UIButton* ms_captured;

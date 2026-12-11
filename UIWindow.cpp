@@ -13,7 +13,7 @@
 
 // --- FORWARD DECLARATIONS ---
 UIWindow* UIWindow::ms_captured{ nullptr };
-Position UIWindow::ms_previousMouseDragPosition{ 0.0f, 0.0f };
+Vec2 UIWindow::ms_previousMouseDragPosition{ 0.0f, 0.0f };
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	STATIC GLOBAL STATES & DATA								//
@@ -23,7 +23,7 @@ Position UIWindow::ms_previousMouseDragPosition{ 0.0f, 0.0f };
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	CONSTRUCTORS & DESTRUCTOR								//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-UIWindow::UIWindow(Position position, Size size, const std::wstring& titleText, bool openAtInitialPosition, WindowCloseButton closeButtonType, const WindowStyle& windowStyle, WindowDrag dragType) :
+UIWindow::UIWindow(Vec2 position, Vec2 size, const std::wstring& titleText, bool openAtInitialPosition, WindowCloseButton closeButtonType, const WindowStyle& windowStyle, WindowDrag dragType) :
 	UIPanel(position, size)
 {
 	m_openAtInitialPosition = openAtInitialPosition;
@@ -68,8 +68,8 @@ void UIWindow::Update()
 
 	if (UIWindow::IsCaptured() && m_isDragging)
 	{
-		Position mouseDelta = MOUSEDELTA;
-		if (mouseDelta.X != 0.0f || mouseDelta.Y != 0.0f)
+		Vec2 mouseDelta = MOUSEDELTAUI;
+		if (mouseDelta.x != 0.0f || mouseDelta.y != 0.0f)
 		{
 			SetPosition(GetPosition() + mouseDelta);
 		}
@@ -167,13 +167,13 @@ void UIWindow::LeftClickInternal(float mouseX, float mouseY)
 	if (m_isDragging)
 		return;
 
-	float left = m_absolutePosition.X;
-	float right = left + m_size.Width;
-	float top = m_absolutePosition.Y;
-	float bottom = top + m_size.Height;
+	float left = m_absolutePosition.x;
+	float right = left + m_size.width;
+	float top = m_absolutePosition.y;
+	float bottom = top + m_size.height;
 
 	if (m_dragType == WindowDrag::DRAG_TITLE)
-		bottom = top + m_titleBar->GetSize().Height;
+		bottom = top + m_titleBar->GetSize().height;
 
 	if (mouseX >= left && mouseX <= right && mouseY >= top && mouseY <= bottom)
 	{
@@ -204,12 +204,12 @@ void UIWindow::AddStructureChild(UIElement* element)
 	UIPanel::AddChild(element);
 }
 
-void UIWindow::EnsureTitleObject(Size size, const WindowStyle& windowStyle, const std::wstring& text, bool hasCloseButton)
+void UIWindow::EnsureTitleObject(Vec2 size, const WindowStyle& windowStyle, const std::wstring& text, bool hasCloseButton)
 {
 	if (m_titleBar != nullptr)
 		return;
 
-	float sizeX = size.Width - (hasCloseButton ? windowStyle.closeButtonSize : 0);
+	float sizeX = size.width - (hasCloseButton ? windowStyle.closeButtonSize : 0);
 	float sizeY = windowStyle.titleBarHeight;
 
 	m_titleBar = new UIPanel();
@@ -219,7 +219,7 @@ void UIWindow::EnsureTitleObject(Size size, const WindowStyle& windowStyle, cons
 
 	UIImage* titleImage = new UIImage();
 	titleImage->SetPosition(0.0f, 0.0f);
-	titleImage->SetSize(size.Width, sizeY);
+	titleImage->SetSize(size.width, sizeY);
 	titleImage->SetBorderSize(windowStyle.borderSize);
 	if (windowStyle.titleBarTexture.empty())
 	{
@@ -245,13 +245,13 @@ void UIWindow::EnsureTitleObject(Size size, const WindowStyle& windowStyle, cons
 	titleText = nullptr;
 }
 
-void UIWindow::EnsureCloseButtonObject(Size size, const WindowStyle& windowStyle, WindowCloseButton closeButtonType)
+void UIWindow::EnsureCloseButtonObject(Vec2 size, const WindowStyle& windowStyle, WindowCloseButton closeButtonType)
 {
 	if (m_closeButton != nullptr)
 		return;
 
 	m_closeButton = new UIButton();
-	m_closeButton->SetPosition(size.Width - windowStyle.closeButtonSize, 0.0f);
+	m_closeButton->SetPosition(size.width - windowStyle.closeButtonSize, 0.0f);
 	m_closeButton->SetSize(windowStyle.closeButtonSize, windowStyle.closeButtonSize);
 	m_closeButton->SetImage(TEXTURE(windowStyle.closeButtonTexture + L"_disabled"), ButtonState::BUTTON_STATE_DISABLED);
 	m_closeButton->SetImage(TEXTURE(windowStyle.closeButtonTexture + L"_idle"), ButtonState::BUTTON_STATE_IDLE);
@@ -266,7 +266,7 @@ void UIWindow::EnsureCloseButtonObject(Size size, const WindowStyle& windowStyle
 	AddChild(m_closeButton);
 }
 
-void UIWindow::EnsureGraphicObject(Size size, const WindowStyle& windowStyle)
+void UIWindow::EnsureGraphicObject(Vec2 size, const WindowStyle& windowStyle)
 {
 	if (m_graphicTexture != nullptr)
 		return;
@@ -279,13 +279,13 @@ void UIWindow::EnsureGraphicObject(Size size, const WindowStyle& windowStyle)
 	AddChild(m_graphicTexture);
 }
 
-void UIWindow::EnsureContentObject(Size size, const WindowStyle& windowStyle)
+void UIWindow::EnsureContentObject(Vec2 size, const WindowStyle& windowStyle)
 {
 	if (m_content != nullptr)
 		return;
 
 	m_content = new UIPanel();
 	m_content->SetPosition(windowStyle.borderSize, windowStyle.titleBarHeight);
-	m_content->SetSize(size.Width - (windowStyle.borderSize * 2), size.Height - windowStyle.borderSize - windowStyle.titleBarHeight);
+	m_content->SetSize(size.width - (windowStyle.borderSize * 2), size.height - windowStyle.borderSize - windowStyle.titleBarHeight);
 	AddChild(m_content);
 }

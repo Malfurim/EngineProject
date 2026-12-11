@@ -2,7 +2,6 @@
 
 // --- INCLUDES ---
 #include "ResourceBase.h"
-#include <d3d11.h>
 #include "VertexStructs.h"
 
 // --- CONSTANTS ---
@@ -15,6 +14,7 @@
 
 
 // --- FORWARD DECLARATIONS ---
+struct ID3D11Buffer;
 
 
 class Mesh : public ResourceBase
@@ -41,7 +41,7 @@ public:
 	ID3D11Buffer* GetMeshIndexBuffer() const {	return m_indexBuffer; }
 	int GetIndexCount() const { return m_indexCount; }
 	int GetVertexCount() const { return m_vertexCount; }
-	DXFLOAT3 GetPivotPoint() const { return m_pivotPoint; }
+	Vec3 GetPivotPoint() const { return m_pivotPoint; }
 
 	// --- STATIC CLASS API ---
 
@@ -99,7 +99,7 @@ private:
 	ID3D11Buffer* m_indexBuffer{ nullptr };
 	int m_vertexCount{ 0 };
 	int m_indexCount{ 0 };
-	DXFLOAT3 m_pivotPoint{ 0.0f, 0.0f, 0.0f };
+	Vec3 m_pivotPoint{ 0.0f, 0.0f, 0.0f };
 
 	// --- STATIC GLOBAL STATES ---
 

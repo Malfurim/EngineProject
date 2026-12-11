@@ -4,6 +4,7 @@ cbuffer MatrixBuffer
     matrix viewMatrix;
     matrix projectionMatrix;
 };
+
 struct VertexInputType
 {
     float4 position : POSITION;

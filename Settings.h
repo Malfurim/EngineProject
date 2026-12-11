@@ -21,3 +21,7 @@
 #define CAMERA_START_ROTATION_X								0.0f
 #define CAMERA_START_ROTATION_Y								0.0f
 #define CAMERA_START_ROTATION_Z								0.0f
+
+
+#define MOUSE_SENSITIVITY_X									0.01f
+#define MOUSE_SENSITIVITY_Y									0.01f

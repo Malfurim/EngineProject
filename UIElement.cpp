@@ -1,6 +1,8 @@
 #include "UIElement.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <d3d11.h>
+#include "DirectXMath.h"
 #include "Settings.h"
 #include "DirectXManager.h"
 #include "InputManager.h"
@@ -15,9 +17,9 @@
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	STATIC GLOBAL STATES & DATA								//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-DXMATRIX UIElement::ms_worldMatrix = XMMatrixIdentity();
-DXMATRIX UIElement::ms_viewMatrix = XMMatrixMultiply(XMMatrixIdentity(), XMMatrixTranslation(0.0f, 0.0f, 1.0f));
-DXMATRIX UIElement::ms_orthoMatrix = XMMatrixOrthographicOffCenterLH(0.0f, (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, SCREEN_NEAR, SCREEN_DEPTH);
+Mat4x4 UIElement::ms_worldMatrix = DirectX::XMMatrixIdentity();
+Mat4x4 UIElement::ms_viewMatrix = DirectX::XMMatrixMultiply(DirectX::XMMatrixIdentity(), DirectX::XMMatrixTranslation(0.0f, 0.0f, 1.0f));
+Mat4x4 UIElement::ms_orthoMatrix = DirectX::XMMatrixOrthographicOffCenterLH(0.0f, (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0.0f, SCREEN_NEAR, SCREEN_DEPTH);
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	CONSTRUCTORS & DESTRUCTOR								//
@@ -26,11 +28,11 @@ UIElement::UIElement() : UIElement({ 0, 0 }, { 0, 0 }, { 0, 0, 0, 0 })
 {
 }
 
-UIElement::UIElement(Position position, Size size) : UIElement(position, size, { 0, 0, 0, 0 })
+UIElement::UIElement(Vec2 position, Vec2 size) : UIElement(position, size, { 0, 0, 0, 0 })
 {
 }
 
-UIElement::UIElement(Position position, Size size, Color backgroundColor)
+UIElement::UIElement(Vec2 position, Vec2 size, Vec4 backgroundColor)
 {
 	m_ownsBuffers = true;
 	SetRect(position, size);
@@ -113,7 +115,7 @@ void UIElement::Render()
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	GETTERS & SETTERS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-void UIElement::SetPosition(Position position)
+void UIElement::SetPosition(Vec2 position)
 {
 	m_localPosition = position;
 	Invalidate(UpdateFlag::UPDATE_POSITION);
@@ -125,7 +127,7 @@ void UIElement::SetPosition(float x, float y)
 	Invalidate(UpdateFlag::UPDATE_POSITION);
 }
 
-void UIElement::SetBackgroundBorderColor(Color color)
+void UIElement::SetBackgroundBorderColor(Vec4 color)
 {
 	if (m_backgroundBorderColor == color)
 		return;
@@ -171,10 +173,10 @@ bool UIElement::IsMouseOver() const
 	float mouseX = MOUSEX;
 	float mouseY = MOUSEY;
 
-	float left = m_absolutePosition.X;
-	float right = left + m_size.Width;
-	float top = m_absolutePosition.Y;
-	float bottom = top + m_size.Height;
+	float left = m_absolutePosition.x;
+	float right = left + m_size.width;
+	float top = m_absolutePosition.y;
+	float bottom = top + m_size.height;
 
 	return (mouseX >= left && mouseX <= right && mouseY >= top && mouseY <= bottom);
 }
@@ -190,10 +192,10 @@ void UIElement::CalculateGeometry()
 
 	if (m_borderSize == 0.0f)
 	{
-		float left = floorf(m_absolutePosition.X);
-		float right = floorf(m_absolutePosition.X + m_size.Width);
-		float top = floorf(m_absolutePosition.Y);
-		float bottom = floorf(m_absolutePosition.Y + m_size.Height);
+		float left = floorf(m_absolutePosition.x);
+		float right = floorf(m_absolutePosition.x + m_size.width);
+		float top = floorf(m_absolutePosition.y);
+		float bottom = floorf(m_absolutePosition.y + m_size.height);
 
 		*GetPositionPtr(0) = TPosition{ left, top, 0.0f };
 		*GetPositionPtr(1) = TPosition{ right, top, 0.0f };
@@ -205,17 +207,17 @@ void UIElement::CalculateGeometry()
 		// { position }
 		float Xvalues[4]
 		{
-			floorf(m_absolutePosition.X),
-			floorf(m_absolutePosition.X + m_borderSize),
-			floorf(m_absolutePosition.X + m_size.Width - m_borderSize),
-			floorf(m_absolutePosition.X + m_size.Width)
+			floorf(m_absolutePosition.x),
+			floorf(m_absolutePosition.x + m_borderSize),
+			floorf(m_absolutePosition.x + m_size.width - m_borderSize),
+			floorf(m_absolutePosition.x + m_size.width)
 		};
 		float Yvalues[4]
 		{
-			floorf(m_absolutePosition.Y),
-			floorf(m_absolutePosition.Y + m_borderSize),
-			floorf(m_absolutePosition.Y + m_size.Height - m_borderSize),
-			floorf(m_absolutePosition.Y + m_size.Height)
+			floorf(m_absolutePosition.y),
+			floorf(m_absolutePosition.y + m_borderSize),
+			floorf(m_absolutePosition.y + m_size.height - m_borderSize),
+			floorf(m_absolutePosition.y + m_size.height)
 		};
 
 		int rect = 0;
@@ -236,15 +238,15 @@ void UIElement::CalculateGeometry()
 
 void UIElement::UpdateAbsolutePosition()
 {
-	Position absolutePosition = m_localPosition;
+	Vec2 absolutePosition = m_localPosition;
 
 	if (m_parent != nullptr)
 	{
-		absolutePosition.X += m_parent->GetAbsoluteLeft();
-		absolutePosition.Y += m_parent->GetAbsoluteTop();
+		absolutePosition.x += m_parent->GetAbsoluteLeft();
+		absolutePosition.y += m_parent->GetAbsoluteTop();
 	}
 
-	if (absolutePosition.X != m_absolutePosition.X || absolutePosition.Y != m_absolutePosition.Y)
+	if (absolutePosition.x != m_absolutePosition.x || absolutePosition.y != m_absolutePosition.y)
 	{
 		m_absolutePosition = absolutePosition;
 		Invalidate(UpdateFlag::UPDATE_GEOMETRY);
@@ -259,7 +261,7 @@ void UIElement::SetRect(float posX, float posY, float sizeX, float sizeY)
 	SetRect({ posX, posY }, { sizeX, sizeY });
 }
 
-void UIElement::SetRect(Position position, Size size)
+void UIElement::SetRect(Vec2 position, Vec2 size)
 {
 	m_localPosition = position;
 	m_size = size;

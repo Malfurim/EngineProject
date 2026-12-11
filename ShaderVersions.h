@@ -5,7 +5,7 @@
 
 namespace ShaderVersion
 {
-	const unsigned int VERSION = (0 << 24) | (0 << 16) | (0 << 8) | (0 << 0);
+	const unsigned int VERSION = (0 << 24) | (0 << 16) | (0 << 8) | (1 << 0);
 
 	std::wstring GetVersionFromNumber(unsigned int version)
 	{

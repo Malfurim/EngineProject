@@ -52,8 +52,8 @@ class UIText : public UIElement
 public:
 	// --- CONSTRUCTORS & DESTRUCTOR ---
 	UIText();
-	UIText(Position position, Size size);
-	UIText(Position position, Size size, Font* font);
+	UIText(Vec2 position, Vec2 size);
+	UIText(Vec2 position, Vec2 size, Font* font);
 	~UIText() override;
 
 	// --- CORE FUNCTIONS ---
@@ -80,8 +80,8 @@ public:
 	void SetFont(Font* font);
 	void SetFontSize(float size);
 	void SetFontSizeTotal(float size);
-	void SetFontColor(Color color);
-	void SetCursorColor(Color color);
+	void SetFontColor(Vec4 color);
+	void SetCursorColor(Vec4 color);
 	void SetTextAlignment(HorizontalTextAlignment horizontalTextAlignment);
 	void SetTextAlignment(VerticalTextAlignment verticalTextAlignment);
 	void SetTextAlignment(HorizontalTextAlignment horizontalTextAlignment, VerticalTextAlignment verticalTextAlignment);
@@ -116,7 +116,7 @@ private:
 	float CalculateLineWidth(const std::wstring& text) const;
 	void CalculateTextWidth();
 	void SetVertices(unsigned long vertexStartIndex, float left, float top, float width, const CharacterData& data);
-	void SetVertices(unsigned long vertexStartIndex, float left, float top, float width, const CharacterData& data, const Color& color);
+	void SetVertices(unsigned long vertexStartIndex, float left, float top, float width, const CharacterData& data, const Vec4& color);
 	float GetVerticalStartPosition(size_t lineCount) const;
 	float GetHorizontalStartPosition(const std::wstring& line) const;
 	void EnsureInputState();
@@ -160,8 +160,8 @@ private:
 	double m_blinkTimer{ 0.0 };
 
 	// --- PRIVATE COMPONENT DATA ---
-	Color m_fontColor{ 1.0f, 1.0f, 1.0f, 1.0f };
-	Color m_cursorColor{ 1.0f, 1.0f, 1.0f, 1.0f };
+	Vec4 m_fontColor{ 1.0f, 1.0f, 1.0f, 1.0f };
+	Vec4 m_cursorColor{ 1.0f, 1.0f, 1.0f, 1.0f };
 	Font* m_font{ nullptr };
 	FontHeight m_fontHeight{ 0.0f };
 	float m_textWidth{ 0.0f };
@@ -173,7 +173,7 @@ private:
 	VerticalTextAlignment m_verticalAlign{ VerticalTextAlignment::VERTICAL_TEXT_ALIGNMENT_TOP };
 
 	int m_cursorIndex{ 0 };
-	Position m_cursorPosition{ 0.0f, 0.0f };
+	Vec2 m_cursorPosition{ 0.0f, 0.0f };
 	TPosition m_cursorRenderPosition{ 0.0f, 0.0f, 0.0f };
 
 	std::wstring m_text;

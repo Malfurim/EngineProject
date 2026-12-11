@@ -132,33 +132,26 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="assets\styles.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="Camera.cpp" />
-    <ClCompile Include="DebugWindow.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="DebugWindow.cpp" />
     <ClCompile Include="DirectXManager.cpp" />
+    <ClCompile Include="EngineMath.cpp" />
     <ClCompile Include="EntryPoint.cpp" />
     <ClCompile Include="Font.cpp" />
     <ClCompile Include="GraphicBase.cpp" />
     <ClCompile Include="InputManager.cpp" />
     <ClCompile Include="Interactive.cpp" />
-    <ClCompile Include="Material.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="Material.cpp" />
     <ClCompile Include="Mesh.cpp" />
-    <ClCompile Include="MeshDX.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="MeshDX.cpp" />
     <ClCompile Include="Parser.cpp" />
+    <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="ResourceManager.cpp" />
-    <ClCompile Include="Shader.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="Shader.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TimerManager.cpp" />
     <ClCompile Include="UIButton.cpp" />
@@ -166,65 +159,37 @@
     <ClCompile Include="UIImage.cpp" />
     <ClCompile Include="UIPanel.cpp" />
     <ClCompile Include="UIText.cpp" />
-    <ClCompile Include="UIWindow.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
-    <ClCompile Include="UserInterface.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="UIWindow.cpp" />
+    <ClCompile Include="UserInterface.cpp" />
     <ClCompile Include="Utils.cpp" />
     <ClCompile Include="Window.cpp" />
-    <ClCompile Include="WorldManager.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="WorldManager.cpp" />
     <ClCompile Include="WorldObject.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
-    <ClInclude Include="Color.h" />
-    <ClInclude Include="DebugWindow.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
-    <ClInclude Include="DXMath.h" />
-    <ClInclude Include="FontHeight.h" />
-    <ClInclude Include="Material.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
-    <ClInclude Include="Parser.h" />
-    <ClInclude Include="ResourceBase.h" />
-    <ClInclude Include="MeshDX.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
-    <ClInclude Include="Shader.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
-    <ClInclude Include="ShaderVersions.h" />
-    <ClInclude Include="UserInterface.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
-    <ClInclude Include="Vectors.h" />
-    <ClInclude Include="VertexStructs.h" />
-    <ClInclude Include="WindowStyle.h" />
     <ClInclude Include="Camera.h" />
+    <ClInclude Include="DebugWindow.h" />
     <ClInclude Include="Deleters.h" />
+    <ClInclude Include="DirectXManager.h" />
+    <ClInclude Include="EngineMath.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="Font.h" />
-    <ClInclude Include="Interactive.h" />
-    <ClInclude Include="Position.h" />
-    <ClInclude Include="DirectXManager.h" />
+    <ClInclude Include="FontHeight.h" />
     <ClInclude Include="GraphicBase.h" />
+    <ClInclude Include="IControllable.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="Interactive.h" />
+    <ClInclude Include="Material.h" />
     <ClInclude Include="Mesh.h" />
+    <ClInclude Include="MeshDX.h" />
+    <ClInclude Include="Parser.h" />
+    <ClInclude Include="Renderer.h" />
+    <ClInclude Include="ResourceBase.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Settings.h" />
+    <ClInclude Include="Shader.h" />
+    <ClInclude Include="ShaderVersions.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TimerManager.h" />
     <ClInclude Include="UIButton.h" />
@@ -232,24 +197,14 @@
     <ClInclude Include="UIImage.h" />
     <ClInclude Include="UIPanel.h" />
     <ClInclude Include="UIText.h" />
-    <ClInclude Include="UIWindow.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
+    <ClInclude Include="UIWindow.h" />
+    <ClInclude Include="UserInterface.h" />
     <ClInclude Include="Utils.h" />
+    <ClInclude Include="VertexStructs.h" />
     <ClInclude Include="Window.h" />
-    <ClInclude Include="WorldManager.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
+    <ClInclude Include="WindowStyle.h" />
+    <ClInclude Include="WorldManager.h" />
     <ClInclude Include="WorldObject.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="ToDo.txt" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="assets\styles.json" />
-    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

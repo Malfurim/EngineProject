@@ -1,6 +1,7 @@
 #include "Application.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <DirectXMath.h>
 #include "Settings.h"
 #include "Window.h"
 #include "DirectXManager.h"
@@ -19,6 +20,7 @@
 
 #include "WorldManager.h"
 #include "WorldObject.h"
+#include "Renderer.h"
 
 #include "Deleters.h"
 #include "Utils.h"
@@ -30,7 +32,7 @@
 #define STRC(str) std::to_wstring(str).c_str()
 
 // --- FORWARD DECLARATIONS ---
-
+using namespace DirectX;
 
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	STATIC GLOBAL STATES & DATA								//
@@ -46,8 +48,6 @@ Application::Application()
 
 Application::~Application()
 {
-	SAFE_DELETE(m_camera);
-	
 	m_renderMatrix = {};
 }
 
@@ -60,9 +60,10 @@ Application::Application(const Application& app)
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 bool Application::Initialize()
 {
-	m_camera = new Camera();
-	m_camera->SetPosition(CAMERA_START_POSITION_X, CAMERA_START_POSITION_Y, CAMERA_START_POSITION_Z);
-	m_camera->SetRotation(CAMERA_START_ROTATION_X, CAMERA_START_ROTATION_Y, CAMERA_START_ROTATION_Z);
+	CAMERA->SetPosition(CAMERA_START_POSITION_X, CAMERA_START_POSITION_Y, CAMERA_START_POSITION_Z);
+	CAMERA->SetRotation(CAMERA_START_ROTATION_X, CAMERA_START_ROTATION_Y, CAMERA_START_ROTATION_Z);
+	CAMERA->SetMoveSpeed(10.0f);
+	CAMERA->SetRotationSpeed(20.0f);
 
 	float fieldOfView = 3.141592654f / 4.0f;
 	float screenAspect = (float)SCREEN_WIDTH / (float)SCREEN_HEIGHT;
@@ -76,6 +77,7 @@ bool Application::Initialize()
 	RESOURCE->LoadWorldShaders();
 
 	WorldObject::SetProjectionMatrix(m_renderMatrix.projectionMatrix);
+	SETPROJECTIONRENDER(m_renderMatrix.projectionMatrix);
 	//m_testObject = WorldObject::Create(MESH(L"cubeNew"), MATERIAL(L"test"));
 	WorldObjectDesc desc;
 	desc.mesh = MESH(L"cubeNew");
@@ -98,6 +100,8 @@ bool Application::Initialize()
 
 	UIADD2(DEBUG, WindowType::WINDOW_FORCEDFRONT);
 	DEBUG->SetGridSize(3, 1);
+
+	RegisterDefaultActions();
 
 	return true;
 }
@@ -149,7 +153,7 @@ void Application::Run()
 			if (updateUIDelta >= (REFRESHRATE / 4.0))
 			{
 				UpdateUI();
-				INP->ResetMouseDelta();
+				INP->ResetMouseDeltaUI();
 				TIMER->ResetTimeUI();
 				upsUI++;
 				updateUIDelta -= (REFRESHRATE / 4.0);
@@ -158,6 +162,7 @@ void Application::Run()
 			if (update3DDelta >= REFRESHRATE)
 			{
 				Update3D();
+				INP->ResetMouseDeltaWorld();
 				TIMER->ResetTimeWorld();
 				ups3D++;
 				update3DDelta -= REFRESHRATE;
@@ -188,6 +193,8 @@ void Application::Run()
 				ups3D = 0;
 				secondDelta -= 1.0;
 			}
+
+			
 		}
 	}
 }
@@ -212,11 +219,6 @@ void Application::Shutdown()
 
 void Application::UpdateInput()
 {
-	if (ISKEYPRESSED(VK_F3))
-	{
-		DEBUG->Visibility = !DEBUG->Visibility;
-	}
-
 	if (ISMOUSEPRESSED(MouseButton::MOUSE_BUTTON_LEFT))
 	{
 		UI->MouseEvent(MouseButton::MOUSE_BUTTON_LEFT, InputEventType::INPUT_EVENT_CLICK);
@@ -232,7 +234,7 @@ void Application::UpdateInput()
 		UI->MouseEvent(MouseButton::MOUSE_BUTTON_RIGHT, InputEventType::INPUT_EVENT_CLICK);
 	}
 
-	if (ISMOUSEPRESSED(MouseButton::MOUSE_BUTTON_RIGHT))
+	if (ISMOUSERELEASED(MouseButton::MOUSE_BUTTON_RIGHT))
 	{
 		UI->MouseEvent(MouseButton::MOUSE_BUTTON_RIGHT, InputEventType::INPUT_EVENT_RELEASE);
 	}
@@ -242,154 +244,12 @@ void Application::UpdateInput()
 
 void Application::UpdateUI()
 {
-	float delta = (float)DELTAUI;
-
-	DXFLOAT3 camera = m_camera->GetPosition();
-	DXFLOAT3 camRot = m_camera->GetRotation();
-	bool change = false;
-	bool change2 = false;
-
-	// Speed per second
-	float speed = 9.0f * delta;
-	float speed2 = 60.0f * delta;
-	float speed3 = 120.0f * delta;
-	
-	DXFLOAT3 position = m_camera->GetPosition();
-	DXFLOAT3 rotation = m_camera->GetRotation();
-	DXFLOAT3 lookAt = { 0.0f, 0.0f, 1.0f };
-	DXFLOAT3 lookRight = { 1.0f, 0.0f, 0.0f };
-	DXFLOAT3 lookUp = { 0.0f, 1.0f, 0.0f };
-	DXFLOAT3 cameraFront{};
-	DXFLOAT3 cameraRight{};
-	DXFLOAT3 cameraUp{};
-
-	DXVECTOR positionVector = XMLoadFloat3(&position);
-	DXVECTOR lookAtVector = XMLoadFloat3(&lookAt);
-	DXVECTOR lookRightVector = XMLoadFloat3(&lookRight);
-	DXVECTOR lookUpVector = XMLoadFloat3(&lookUp);
-
-	// PI / 180.0f
-	float oneDegree = 0.0174532925f;
-	float yaw = rotation.x * oneDegree;
-	float pitch = rotation.y * oneDegree;
-	float roll = rotation.z * oneDegree;
-
-	// Create the rotation matrix from the yaw, pitch and roll values
-	DXMATRIX rotationMatrix = XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
-
-	// Transform the lookAt and up vector by the rotation matrix so the view is correctly rotated at the origin
-	lookAtVector = XMVector3TransformCoord(lookAtVector, rotationMatrix);
-	lookRightVector = XMVector3TransformCoord(lookRightVector, rotationMatrix);
-	lookUpVector = XMVector3TransformCoord(lookUpVector, rotationMatrix);
-
-	XMStoreFloat3(&cameraFront, lookAtVector);
-	XMStoreFloat3(&cameraRight, lookRightVector);
-	XMStoreFloat3(&cameraUp, lookUpVector);
-
-	if (INP->IsStateGameplay())
-	{
-		if (ISKEYDOWN(VK_SHIFT))
-		{
-			// Speed per second
-			speed = 24.0f * delta;
-			speed2 = 150.0f * delta;
-			speed3 = 240.0f * delta;
-		}
-
-		if (ISKEYDOWN('W'))
-		{
-			camera = { camera.x + cameraFront.x * speed, camera.y + cameraFront.y * speed, camera.z + cameraFront.z * speed };
-			change = true;
-		}
-
-		if (ISKEYDOWN('A'))
-		{
-			camera = { camera.x - cameraRight.x * speed, camera.y - cameraRight.y * speed, camera.z - cameraRight.z * speed };
-			change = true;
-		}
-		if (ISKEYDOWN('S'))
-		{
-			camera = { camera.x - cameraFront.x * speed, camera.y - cameraFront.y * speed, camera.z - cameraFront.z * speed };
-			change = true;
-		}
-		if (ISKEYDOWN('D'))
-		{
-			camera = { camera.x + cameraRight.x * speed, camera.y + cameraRight.y * speed, camera.z + cameraRight.z * speed };
-			change = true;
-		}
-		if (ISKEYDOWN(VK_SPACE))
-		{
-			camera = { camera.x + cameraUp.x * speed, camera.y + cameraUp.y * speed, camera.z + cameraUp.z * speed };
-			change = true;
-		}
-		if (ISKEYDOWN('C'))
-		{
-			camera = { camera.x - cameraUp.x * speed, camera.y - cameraUp.y * speed, camera.z - cameraUp.z * speed };
-			change = true;
-		}
-		if (ISKEYDOWN('J'))
-		{
-			camRot.x -= speed2;
-			if (camRot.x < -360.0f)
-				camRot.x += 360.0f;
-			change2 = true;
-		}
-		if (ISKEYDOWN('L'))
-		{
-			camRot.x += speed2;
-			if (camRot.x > 360.0f)
-				camRot.x -= 360.0f;
-			change2 = true;
-		}
-		if (ISKEYDOWN('I'))
-		{
-			camRot.y -= speed2;
-			if (camRot.y < -90.0f)
-				camRot.y = -90.0f;
-			change2 = true;
-		}
-		if (ISKEYDOWN('K'))
-		{
-			camRot.y += speed2;
-			if (camRot.y > 90.0f)
-				camRot.y = 90.0f;
-			change2 = true;
-		}
-
-		if (ISKEYDOWN('Y'))
-		{
-
-		}
-		if (ISKEYDOWN('X'))
-		{
-
-		}
-
-		/*
-		if (ISKEYDOWN('U'))
-		{
-			camRot.z += speed2;
-			change2 = true;
-		}
-		if (ISKEYDOWN('O'))
-		{
-			camRot.z -= speed2;
-			change2 = true;
-		}
-		*/
-
-		if (change)
-			m_camera->SetPosition(camera.x, camera.y, camera.z);
-		if (change2)
-			m_camera->SetRotation(camRot.x, camRot.y, camRot.z);
-	}
-
 	std::wstring text = L"delta: " + ToWStringWithPrecision(DELTA, 8) + L"s\n" +
-		L"Mouse: X " + ToWStringWithPrecision(MOUSEPOSITION.X, 0) + L", Y " + ToWStringWithPrecision(MOUSEPOSITION.Y, 0) + L"\n" +
+		L"Mouse: X " + ToWStringWithPrecision(MOUSEPOSITION.x, 0) + L", Y " + ToWStringWithPrecision(MOUSEPOSITION.y, 0) + L"\n" +
 		L"Camera Position:\n" +
-		L"X " + ToWStringWithPrecision(m_camera->GetPosition().x, 3) + L", Y " + ToWStringWithPrecision(m_camera->GetPosition().y, 3) + L", Z " + ToWStringWithPrecision(m_camera->GetPosition().z, 3) + L"\n" +
+		L"X " + ToWStringWithPrecision(CAMERA->GetPosition().x, 3) + L", Y " + ToWStringWithPrecision(CAMERA->GetPosition().y, 3) + L", Z " + ToWStringWithPrecision(CAMERA->GetPosition().z, 3) + L"\n" +
 		L"Camera Rotation:\n" +
-		L"X " + ToWStringWithPrecision(m_camera->GetRotation().x, 3) + L", Y " + ToWStringWithPrecision(m_camera->GetRotation().y, 3) + L", Z " + ToWStringWithPrecision(m_camera->GetRotation().z, 3) + L"\n" +
+		L"X " + ToWStringWithPrecision(CAMERA->GetRotation().x, 3) + L", Y " + ToWStringWithPrecision(CAMERA->GetRotation().y, 3) + L", Z " + ToWStringWithPrecision(CAMERA->GetRotation().z, 3) + L"\n" +
 		L"InputState: " + std::to_wstring(static_cast<unsigned int>(INP->GetInputState())).c_str();
 
 	DEBUG->SetText(0, 0, text);
@@ -466,14 +326,11 @@ void Application::UpdateUI()
 
 void Application::Update3D()
 {
-	m_camera->Update();
-	WorldObject::SetViewMatrix(m_camera->GetViewMatrix());
-	
 	static float speed = 2.5f;
 	static float rotSpeed = 45.0f;
 	static float direction = 1;
-	DXFLOAT3 pos = m_testObject->GetPosition();
-	DXFLOAT3 rot = m_testObject->GetRotation();
+	Vec3 pos = m_testObject->GetPosition();
+	Vec3 rot = m_testObject->GetRotation();
 	if (pos.x > 5.0f)
 		direction = -1;
 	else if (pos.x < -5.0f)
@@ -483,6 +340,9 @@ void Application::Update3D()
 	m_testObject->SetRotation(rot.x + (DELTAWORLD * rotSpeed), rot.y + (DELTAWORLD * (rotSpeed * 0.5f)), rot.z);
 
 	WORLDUPDATE;
+	CAMERA->Update();
+	WorldObject::SetViewMatrix(CAMERA->GetViewMatrix());
+	SETVIEWRENDER(CAMERA->GetViewMatrix());
 }
 
 void Application::Render()
@@ -510,6 +370,7 @@ void Application::Render()
 	*/
 
 	WORLDRENDER;
+	RENDERER->Render();
 
 	DXMANAGER->EnableZBuffer(false);
 	DXMANAGER->EnableBlendState(true);
@@ -568,4 +429,68 @@ Application* Application::Instance()
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	PRIVATE FUNCTIONS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
+void Application::RegisterDefaultActions()
+{
+	INP->AddAction(L"MoveForward", 'W', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->MoveForward(DELTA);
+		});
 
+	INP->AddAction(L"MoveBackward", 'S', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->MoveBackward(DELTA);
+		});
+
+	INP->AddAction(L"MoveLeft", 'A', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->MoveLeft(DELTA);
+		});
+
+	INP->AddAction(L"MoveRight", 'D', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->MoveRight(DELTA);
+		});
+
+	INP->AddAction(L"MoveUp", VK_SPACE, Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->MoveUp(DELTA);
+		});
+
+	INP->AddAction(L"MoveDown", 'C', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->MoveDown(DELTA);
+		});
+
+	INP->AddAction(L"Rotate", (unsigned int)MouseButton::MOUSE_BUTTON_RIGHT, Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			if ((MOUSEDELTAWORLD.x != 0.0f || MOUSEDELTAWORLD.y != 0.0f) && !UI->IsWindowHover())
+			{
+				target->Rotate(1.0f, { MOUSEDELTAWORLD.y * MOUSE_SENSITIVITY_Y, MOUSEDELTAWORLD.x * MOUSE_SENSITIVITY_X, 0.0f });
+				INP->ResetMouseDeltaWorld();
+			}
+		});
+
+	INP->AddAction(L"RotateUp", 'I', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->Rotate(DELTA, { -4.0f, 0.0f, 0.0f });
+		});
+
+	INP->AddAction(L"RotateDown", 'K', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->Rotate(DELTA, { 4.0f, 0.0f, 0.0f });
+		});
+
+	INP->AddAction(L"RotateLeft", 'J', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->Rotate(DELTA, { 0.0f, -4.0f, 0.0f });
+		});
+
+	INP->AddAction(L"RotateRight", 'L', Trigger::TRIGGER_HOLD, InputState::INPUT_STATE_GAMEPLAY, []() {
+		if (IControllable* target = WORLD->GetControlledObject())
+			target->Rotate(DELTA, { 0.0f, 4.0f, 0.0f });
+		});
+
+	INP->AddAction(L"DebugWindow", VK_F3, Trigger::TRIGGER_PRESS, InputState::INPUT_STATE_GAMEPLAY, []() {
+		DEBUG->Visibility = !DEBUG->Visibility;
+		});
+}

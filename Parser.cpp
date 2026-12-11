@@ -73,9 +73,9 @@ bool Parser::LoadMeshFromFile(const std::wstring& filePath, MeshData& outData)
 	float minX = FLT_MAX, minY = FLT_MAX, minZ = FLT_MAX;
 	float maxX = FLT_MIN, maxY = FLT_MIN, maxZ = FLT_MIN;
 
-	DXFLOAT3 position;
-	std::vector<Vector3> positions;
-	std::vector<Vector2> textureCoords;
+	Vec3 position;
+	std::vector<Vec3> positions;
+	std::vector<Vec2> textureCoords;
 	std::map<VertexKey, unsigned int> uniqueVertices;
 
 	std::wstring line;
@@ -166,26 +166,26 @@ bool Parser::LoadJsonFile(const std::wstring& filePath, nlohmann::json& outData)
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	PRIVATE FUNCTIONS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-DXFLOAT3 Parser::ParseVertex(std::wistream& stream, std::vector<Vector3>& outPositionsVector)
+Vec3 Parser::ParseVertex(std::wistream& stream, std::vector<Vec3>& outPositionsVector)
 {
 	float x, y, z;
 	if (stream >> x >> y >> z)
 	{
-		outPositionsVector.push_back(Vector3{ x, y, z });
+		outPositionsVector.push_back(Vec3{ x, y, z });
 		return { x, y, z };
 	}
 }
 
-void Parser::ParseTextureCoord(std::wistream& stream, std::vector<Vector2>& outTextureCoords)
+void Parser::ParseTextureCoord(std::wistream& stream, std::vector<Vec2>& outTextureCoords)
 {
 	float x, y;
 	if (stream >> x >> y)
 	{
-		outTextureCoords.push_back(Vector2{ x, y });
+		outTextureCoords.push_back(Vec2{ x, y });
 	}
 }
 
-void Parser::ParseFace(std::wistream& stream, const std::vector<Vector3>& positions, const std::vector<Vector2>& textureCoords, std::map<VertexKey, unsigned int>& uniqueVertices, MeshData& outData)
+void Parser::ParseFace(std::wistream& stream, const std::vector<Vec3>& positions, const std::vector<Vec2>& textureCoords, std::map<VertexKey, unsigned int>& uniqueVertices, MeshData& outData)
 {
 	unsigned int position[3];
 	unsigned int textureCoord[3];
@@ -212,11 +212,11 @@ void Parser::ParseFace(std::wistream& stream, const std::vector<Vector3>& positi
 		if (vertexMapped == uniqueVertices.end())
 		{
 			// Vertex not found, first appearance, create vertex data and assign index
-			Vector3 pos = positions[position[i] - 1];
-			Vector2 tex = textureCoords[textureCoord[i] - 1];
+			Vec3 pos = positions[position[i] - 1];
+			Vec2 tex = textureCoords[textureCoord[i] - 1];
 			SPDNTVertex vertex;
-			vertex.position = TPosition(pos.X, pos.Y, pos.Z);
-			vertex.texCoord = TTextureCoordinate(tex.X, tex.Y);
+			vertex.position = TPosition(pos.x, pos.y, pos.z);
+			vertex.texCoord = TTextureCoordinate(tex.x, tex.y);
 			vertex.normal = TNormal(normalX, normalY, normalZ);
 			vertex.diffuse = TDiffuse(1.0f, 1.0f, 1.0f, 1.0f);
 			

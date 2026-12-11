@@ -2,7 +2,6 @@
 
 // --- INCLUDES ---
 #include <string>
-#include "Position.h"
 #include "UIPanel.h"
 #include "WindowStyle.h"
 
@@ -38,7 +37,7 @@ class UIWindow : public UIPanel
 // - INTERFACE -
 public:
 	// --- CONSTRUCTORS & DESTRUCTOR ---
-	UIWindow(Position position, Size size, const std::wstring& titleText, bool openAtInitialPosition, WindowCloseButton closeButtonType, const WindowStyle& windowStyle, WindowDrag draggable = WindowDrag::DRAG_TITLE);
+	UIWindow(Vec2 position, Vec2 size, const std::wstring& titleText, bool openAtInitialPosition, WindowCloseButton closeButtonType, const WindowStyle& windowStyle, WindowDrag draggable = WindowDrag::DRAG_TITLE);
 	~UIWindow() override;
 
 	// --- CORE FUNCTIONS ---
@@ -58,7 +57,7 @@ public:
 	void Destroy();
 
 	// --- GETTERS & SETTERS ---
-	Size GetContentSize() const { return m_content->GetSize(); }
+	Vec2 GetContentSize() const { return m_content->GetSize(); }
 
 	// --- STATIC CLASS API ---
 	static bool IsCaptured() { return ms_captured != nullptr; }
@@ -88,10 +87,10 @@ private:
 
 	// --- PRIVATE FUNCTIONS ---
 	void AddStructureChild(UIElement* element);
-	void EnsureTitleObject(Size size, const WindowStyle& windowStyle, const std::wstring& text, bool hasCloseButton);
-	void EnsureCloseButtonObject(Size size, const WindowStyle& windowStyle, WindowCloseButton closeButtonType);
-	void EnsureGraphicObject(Size size, const WindowStyle& windowStyle);
-	void EnsureContentObject(Size size, const WindowStyle& windowStyle);
+	void EnsureTitleObject(Vec2 size, const WindowStyle& windowStyle, const std::wstring& text, bool hasCloseButton);
+	void EnsureCloseButtonObject(Vec2 size, const WindowStyle& windowStyle, WindowCloseButton closeButtonType);
+	void EnsureGraphicObject(Vec2 size, const WindowStyle& windowStyle);
+	void EnsureContentObject(Vec2 size, const WindowStyle& windowStyle);
 
 // - PROPERTIES -
 public:
@@ -133,9 +132,9 @@ private:
 	UIImage* m_graphicTexture{ nullptr };
 	UIPanel* m_content{ nullptr };
 
-	Position m_initialPosition{ 0.0f, 0.0f };
+	Vec2 m_initialPosition{ 0.0f, 0.0f };
 
 	// --- STATIC GLOBAL STATES ---
 	static UIWindow* ms_captured;
-	static Position ms_previousMouseDragPosition;
+	static Vec2 ms_previousMouseDragPosition;
 };

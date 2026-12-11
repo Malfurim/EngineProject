@@ -1,7 +1,10 @@
 #pragma once
 
 // --- INCLUDES ---
-#include "Position.h"
+#include <unordered_map>
+#include <functional>
+#include <string>
+#include "EngineMath.h"
 
 // --- CONSTANTS ---
 
@@ -18,16 +21,17 @@
 #define MOUSEPOSITION		InputManager::Instance()->GetMousePosition()
 #define MOUSEX				InputManager::Instance()->GetMouseX()
 #define MOUSEY				InputManager::Instance()->GetMouseY()
-#define MOUSEDELTA			InputManager::Instance()->GetMouseDelta()
+#define MOUSEDELTAUI		InputManager::Instance()->GetMouseDeltaUI()
+#define MOUSEDELTAWORLD		InputManager::Instance()->GetMouseDeltaWorld()
 
 // --- ENUMS & STRUCTS ---
 enum class MouseButton : unsigned int
 {
-	MOUSE_BUTTON_LEFT = 0,
-	MOUSE_BUTTON_RIGHT = 1,
-	MOUSE_BUTTON_MIDDLE = 2,
-	MOUSE_BUTTON_X1 = 3,
-	MOUSE_BUTTON_X2 = 4,
+	MOUSE_BUTTON_LEFT = 256,
+	MOUSE_BUTTON_RIGHT = 257,
+	MOUSE_BUTTON_MIDDLE = 258,
+	MOUSE_BUTTON_X1 = 259,
+	MOUSE_BUTTON_X2 = 260,
 };
 
 enum class InputState
@@ -42,6 +46,21 @@ enum class InputEventType
 {
 	INPUT_EVENT_CLICK,
 	INPUT_EVENT_RELEASE,
+};
+
+enum class Trigger
+{
+	TRIGGER_PRESS,
+	TRIGGER_HOLD,
+	TRIGGER_RELEASE,
+};
+
+struct KeyBind
+{
+	unsigned int key;
+	Trigger trigger;
+	InputState inputState;
+	std::function<void()> action;
 };
 
 // --- FORWARD DECLARATIONS ---
@@ -71,16 +90,23 @@ public:
 
 	void UpdateDisplayScale(float displayWidth, float displayHeight);
 
-	// --- GETTERS & SETTERS ---
-	Position GetMousePosition() const { return { m_mousePosition.X * m_scaleX, m_mousePosition.Y * m_scaleY }; }
-	float GetMouseX() const { return m_mousePosition.X * m_scaleX; }
-	float GetMouseY() const { return m_mousePosition.Y * m_scaleY; }
+	void AddAction(const std::wstring& actionName, unsigned int key, Trigger trigger, InputState inputState, std::function<void()> action);
+	void BindKey(const std::wstring& actionName, unsigned int key);
 
-	void SetMousePosition(Position position) { m_mousePosition = position; }
+	// --- GETTERS & SETTERS ---
+	Vec2 GetMousePosition() const { return { m_mousePosition.x * m_scaleX, m_mousePosition.y * m_scaleY }; }
+	float GetMouseX() const { return m_mousePosition.x * m_scaleX; }
+	float GetMouseY() const { return m_mousePosition.y * m_scaleY; }
+
+	int GetInputCount() const { return m_inputsDown; }
+
+	void SetMousePosition(Vec2 position) { m_mousePosition = position; }
 	void SetMousePosition(int x, int y) { m_mousePosition = { (float)x, (float)y }; }
 
-	Position GetMouseDelta() const { return { m_mouseDelta.X * m_scaleX, m_mouseDelta.Y * m_scaleY }; }
-	void ResetMouseDelta() { m_mouseDelta = { 0.0f, 0.0f }; }
+	Vec2 GetMouseDeltaUI() const { return { m_mouseDeltaUI.x * m_scaleX, m_mouseDeltaUI.y * m_scaleY }; }
+	Vec2 GetMouseDeltaWorld() const { return { m_mouseDeltaWorld.x * m_scaleX, m_mouseDeltaWorld.y * m_scaleY }; }
+	void ResetMouseDeltaUI() { m_mouseDeltaUI = { 0.0f, 0.0f }; }
+	void ResetMouseDeltaWorld() { m_mouseDeltaWorld = { 0.0f, 0.0f }; }
 
 	InputState GetInputState() { return m_inputState; }
 	void SetInputState(InputState state) { m_inputState = state; }
@@ -88,6 +114,7 @@ public:
 	bool IsKeyDown(unsigned int key);
 	bool IsKeyPressed(unsigned int key);
 	bool IsKeyReleased(unsigned int key);
+	bool IsInputDown(unsigned int key);
 
 	bool IsMouseButtonDown(MouseButton button);
 	bool IsMouseButtonPressed(MouseButton button);
@@ -147,6 +174,8 @@ private:
 
 
 	// --- PRIVATE COMPONENT STATES ---
+	int m_inputsDown{ 0 };
+
 	bool m_keys[MAX_KEYS]{ false };
 	bool m_prevKeys[MAX_KEYS]{ false };
 
@@ -156,10 +185,12 @@ private:
 	// --- PRIVATE COMPONENT DATA ---
 	float m_scaleX{ 1.0f };
 	float m_scaleY{ 1.0f };
-	Position m_mousePosition{ 0, 0 };
-	Position m_mousePrevPosition{ 0, 0 };
-	Position m_mouseDelta{ 0, 0 };
+	Vec2 m_mousePosition{ 0.0f, 0.0f };
+	Vec2 m_mousePrevPosition{ 0.0f, 0.0f };
+	Vec2 m_mouseDeltaUI{ 0.0f, 0.0f };
+	Vec2 m_mouseDeltaWorld{ 0.0f, 0.0f };
 	InputState m_inputState{ InputState::INPUT_STATE_GAMEPLAY };
+	std::unordered_map<std::wstring, KeyBind> m_keyBinds;
 
 	// --- STATIC GLOBAL STATES ---
 	static InputManager* ms_instance;

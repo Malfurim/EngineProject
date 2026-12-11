@@ -1,6 +1,7 @@
 #include "Mesh.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <d3d11.h>
 #include <fstream>
 #include "DirectXManager.h"
 #include "VertexStructs.h"

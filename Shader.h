@@ -1,8 +1,7 @@
 #pragma once
 
 // --- INCLUDES ---
-#include <d3d11.h>
-#include "DXMath.h"
+#include "EngineMath.h"
 #include <string>
 #include "ResourceBase.h"
 
@@ -17,6 +16,15 @@
 
 // --- FORWARD DECLARATIONS ---
 enum VertexFlag : unsigned int;
+struct ID3D11Device;
+struct ID3D11DeviceContext;
+struct ID3D11InputLayout;
+struct ID3D11VertexShader;
+struct ID3D11PixelShader;
+struct ID3D11SamplerState;
+struct ID3D11Buffer;
+struct ID3D11ShaderResourceView;
+struct ID3D10Blob;
 
 class Shader : public ResourceBase
 {
@@ -42,8 +50,9 @@ public:
 	ID3D11PixelShader* GetPixelShader() const { return m_pixelShader; }
 	ID3D11InputLayout* GetLayout() const { return m_layout; }
 
-	bool SetShaderParameters(DXMATRIX worldMatrix, DXMATRIX viewMatrix, DXMATRIX projectionMatrix);
+	bool SetShaderParameters(const Mat4x4& worldMatrix, const Mat4x4& viewMatrix, const Mat4x4& projectionMatrix);
 	bool SetShaderParameters(ID3D11ShaderResourceView* texture);
+	bool SetShaderParameters(const Vec3& lightDirection, const Vec4& lightColor);
 
 	// --- STATIC CLASS API ---
 
@@ -69,7 +78,7 @@ private:
 	ID3D10Blob* CompileShader(const std::string& shaderCode, const char* entryPoint, const char* targetVersion);
 	void SaveCompiledShader(ID3D10Blob* shaderBuffer, const std::wstring& shaderFilename);
 	virtual bool InitializeLayout(ID3D10Blob* vertexShaderBuffer);
-	void OutputShaderErrorMessage(ID3D10Blob* errorMessage, HWND hwnd, LPCWSTR shaderFileName);
+	void OutputShaderErrorMessage(ID3D10Blob* errorMessage, const wchar_t* shaderFileName);
 	std::string LoadShaderSourceFile(const std::wstring& filename);
 
 // - PROPERTIES -
@@ -100,9 +109,16 @@ private:
 	// --- PRIVATE STRUCTS & ENUMS ---
 	struct MatrixBufferType
 	{
-		DXMATRIX worldMatrix;
-		DXMATRIX viewMatrix;
-		DXMATRIX projectionMatrix;
+		Mat4x4 worldMatrix;
+		Mat4x4 viewMatrix;
+		Mat4x4 projectionMatrix;
+	};
+
+	struct LightBufferType
+	{
+		Vec3 lightDirection;
+		float padding;
+		Vec4 lightColor;
 	};
 
 	// --- PRIVATE COMPONENT STATES ---
@@ -114,6 +130,7 @@ private:
 	ID3D11PixelShader* m_pixelShader{ nullptr };
 	ID3D11SamplerState* m_samplerState{ nullptr };
 	ID3D11Buffer* m_matrixBuffer{ nullptr };
+	ID3D11Buffer* m_lightBuffer{ nullptr };
 
 	// --- STATIC GLOBAL STATES ---
 	static unsigned int ms_setShaderID;

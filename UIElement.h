@@ -2,7 +2,6 @@
 
 // --- INCLUDES ---
 #include "GraphicBase.h"
-#include "Position.h"
 
 // --- CONSTANTS ---
 
@@ -11,52 +10,7 @@
 
 
 // --- ENUMS & STRUCTS ---
-struct Size
-{
-	float Width;
-	float Height;
 
-	Size operator+(const Size& right)
-	{
-		return Size{ Width + right.Width, Height + right.Height };
-	}
-	Size operator+(const float& right)
-	{
-		return Size{ Width + right, Height + right };
-	}
-	Size operator+=(const Size& right)
-	{
-		Width += right.Width;
-		Height += right.Height;
-		return *this;
-	}
-	Size operator+=(const float& right)
-	{
-		Width += right;
-		Height += right;
-		return *this;
-	}
-	Size operator-(const Size& right)
-	{
-		return Size{ Width - right.Width, Height - right.Height };
-	}
-	Size operator-(const float& right)
-	{
-		return Size{ Width - right, Height - right };
-	}
-	Size operator-=(const Size& right)
-	{
-		Width -= right.Width;
-		Height -= right.Height;
-		return *this;
-	}
-	Size operator-=(const float& right)
-	{
-		Width -= right;
-		Height -= right;
-		return *this;
-	}
-};
 
 // --- FORWARD DECLARATIONS ---
 
@@ -82,22 +36,22 @@ public:
 
 
 	// --- GETTERS & SETTERS ---
-	Position GetPosition() const { return m_localPosition; }
-	float GetPositionLeft() const { return m_localPosition.X; }
-	float GetPositionTop() const { return m_localPosition.Y; }
-	float GetAbsoluteLeft() const { return m_absolutePosition.X; }
-	float GetAbsoluteTop() const { return m_absolutePosition.Y; }
-	Color GetBackgroundBorderColor() const { return m_backgroundBorderColor; }
+	Vec2 GetPosition() const { return m_localPosition; }
+	float GetPositionLeft() const { return m_localPosition.x; }
+	float GetPositionTop() const { return m_localPosition.y; }
+	float GetAbsoluteLeft() const { return m_absolutePosition.x; }
+	float GetAbsoluteTop() const { return m_absolutePosition.y; }
+	Vec4 GetBackgroundBorderColor() const { return m_backgroundBorderColor; }
 	float GetBorderSize() const { return m_borderSize; }
-	void SetPosition(Position position);
+	void SetPosition(Vec2 position);
 	void SetPosition(float x, float y);
-	void SetBackgroundBorderColor(Color color);
+	void SetBackgroundBorderColor(Vec4 color);
 	virtual void SetBorderSize(float size);
 
-	Size GetSize() const { return m_size; }
-	float GetWidth() const { return m_size.Width; }
-	float GetHeight() const { return m_size.Height; }
-	virtual void SetSize(Size size) { m_size = size; Invalidate(UpdateFlag::UPDATE_GEOMETRY); }
+	Vec2 GetSize() const { return m_size; }
+	float GetWidth() const { return m_size.width; }
+	float GetHeight() const { return m_size.height; }
+	virtual void SetSize(Vec2 size) { m_size = size; Invalidate(UpdateFlag::UPDATE_GEOMETRY); }
 	virtual void SetSize(float width, float height) { m_size = { width, height }; Invalidate(UpdateFlag::UPDATE_GEOMETRY); }
 
 	void SetZIndex(int index);
@@ -111,8 +65,8 @@ public:
 protected:
 	// --- CONSTRUCTORS ---
 	UIElement();
-	UIElement(Position position, Size size);
-	UIElement(Position position, Size size, Color backgroundColor);
+	UIElement(Vec2 position, Vec2 size);
+	UIElement(Vec2 position, Vec2 size, Vec4 backgroundColor);
 
 	// --- PROTECTED VIRTUAL FUNCTIONS ---
 	bool IsMouseOver() const override;
@@ -121,7 +75,7 @@ protected:
 
 	// --- PROTECTED FUNCTIONS ---
 	void SetRect(float posX, float posY, float sizeX, float sizeY);
-	void SetRect(Position position, Size size);
+	void SetRect(Vec2 position, Vec2 size);
 	void SetParent(UIElement* element);
 	void EnsureVertexMemory(unsigned int vertexSize, unsigned int vertexCount, unsigned int indexCount, unsigned int reserveCount);
 	void CheckBackgroundType();
@@ -152,17 +106,17 @@ protected:
 
 
 	// --- INTERNAL COMPONENT DATA ---
-	Position m_absolutePosition{ 0.0f, 0.0f };
-	Position m_localPosition{ 0.0f, 0.0f };
-	Size m_size{ 0.0f, 0.0f };
+	Vec2 m_absolutePosition{ 0.0f, 0.0f };
+	Vec2 m_localPosition{ 0.0f, 0.0f };
+	Vec2 m_size{ 0.0f, 0.0f };
 	int m_zIndex{ 0 };
 
-	Color m_backgroundBorderColor{ 0.0f, 0.0f, 0.0f, 0.0f };
+	Vec4 m_backgroundBorderColor{ 0.0f, 0.0f, 0.0f, 0.0f };
 	float m_borderSize{ 0.0f };
 
-	static DXMATRIX ms_worldMatrix;
-	static DXMATRIX ms_viewMatrix;
-	static DXMATRIX ms_orthoMatrix;
+	static Mat4x4 ms_worldMatrix;
+	static Mat4x4 ms_viewMatrix;
+	static Mat4x4 ms_orthoMatrix;
 
 private:
 	// --- PRIVATE CONSTANTS ---

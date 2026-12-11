@@ -1,7 +1,6 @@
 #pragma once
 
 // --- INCLUDES ---
-#include <d3d11.h>
 #include <unordered_map>
 #include "Texture.h"
 #include "FontHeight.h"
@@ -21,7 +20,7 @@ struct CharacterData
 };
 
 // --- FORWARD DECLARATIONS ---
-
+struct ID3D11ShaderResourceView;
 
 class Font
 {

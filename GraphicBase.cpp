@@ -58,7 +58,7 @@ void GraphicBase::Update()
 	UpdateBufferData(m_vertexBufferBackground, m_verticesBackground, sizeof(SPCVertex) * m_vertexCount);
 }
 
-void GraphicBase::Render(DXMATRIX worldMatrix, DXMATRIX viewMatrix, DXMATRIX projectionMatrix)
+void GraphicBase::Render(Mat4x4 worldMatrix, Mat4x4 viewMatrix, Mat4x4 projectionMatrix)
 {
 	if (m_background == BACKGROUND_NONE)
 		return;
@@ -87,7 +87,7 @@ void GraphicBase::Render(DXMATRIX worldMatrix, DXMATRIX viewMatrix, DXMATRIX pro
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	GETTERS & SETTERS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-void GraphicBase::SetBackgroundColor(Color color)
+void GraphicBase::SetBackgroundColor(Vec4 color)
 {
 	m_backgroundColor = color;
 	if (m_background != BackgroundType::BACKGROUND_BORDER)
@@ -126,7 +126,7 @@ void GraphicBase::UpdateGeometry()
 	}
 }
 
-void GraphicBase::UpdateColors(Color borderColor)
+void GraphicBase::UpdateColors(Vec4 borderColor)
 {
 	if (m_background == BackgroundType::BACKGROUND_NONE || m_verticesBackground == nullptr)
 		return;

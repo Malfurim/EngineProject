@@ -1,12 +1,12 @@
 #pragma once
 
-#include "DXMath.h"
+#include "EngineMath.h"
 
-typedef DXFLOAT3 TPosition;
-typedef DXFLOAT4 TColor;
-typedef DXFLOAT3 TNormal;
-typedef DXFLOAT4 TDiffuse;
-typedef DXFLOAT2 TTextureCoordinate;
+typedef Vec3 TPosition;
+typedef Vec4 TColor;
+typedef Vec3 TNormal;
+typedef Vec4 TDiffuse;
+typedef Vec2 TTextureCoordinate;
 
 enum VertexFlag : unsigned int
 {

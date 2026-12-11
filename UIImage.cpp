@@ -1,8 +1,9 @@
 #include "UIImage.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <d3d11.h>
 #include "DirectXManager.h"
-#include "TextureShader.h"
+#include "Shader.h"
 #include "ResourceManager.h"
 #include "Texture.h"
 #include "TimerManager.h"
@@ -26,11 +27,11 @@ UIImage::UIImage() : UIImage({ 0,0 }, { 0,0 }, { 0, 0, 0, 0 })
 {
 }
 
-UIImage::UIImage(Position position, Size size) : UIImage(position, size, { 0, 0, 0, 0 })
+UIImage::UIImage(Vec2 position, Vec2 size) : UIImage(position, size, { 0, 0, 0, 0 })
 {
 }
 
-UIImage::UIImage(Position position, Size size, Color backgroundColor) : UIElement(position, size, backgroundColor)
+UIImage::UIImage(Vec2 position, Vec2 size, Vec4 backgroundColor) : UIElement(position, size, backgroundColor)
 {
 	ConfirmShader();
 	EnsureVertexMemory(sizeof(SPTVertex), 4, 6, 0);
@@ -129,7 +130,7 @@ void UIImage::DisableAnimation()
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	GETTERS & SETTERS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-void UIImage::SetSize(Size size)
+void UIImage::SetSize(Vec2 size)
 {
 	m_size = size;
 	Invalidate(UpdateFlag::UPDATE_GEOMETRY);
@@ -178,10 +179,10 @@ void UIImage::CalculateGeometry()
 
 	if (m_borderSize == 0.0f)
 	{
-		float left = floorf(m_absolutePosition.X);
-		float right = floorf(m_absolutePosition.X + m_size.Width);
-		float top = floorf(m_absolutePosition.Y);
-		float bottom = floorf(m_absolutePosition.Y + m_size.Height);
+		float left = floorf(m_absolutePosition.x);
+		float right = floorf(m_absolutePosition.x + m_size.width);
+		float top = floorf(m_absolutePosition.y);
+		float bottom = floorf(m_absolutePosition.y + m_size.height);
 
 		vertices[0].position = TPosition{ left, top, 0.0f };
 		vertices[0].texCoord = TTextureCoordinate{ uMin, vMin };
@@ -208,17 +209,17 @@ void UIImage::CalculateGeometry()
 		// { position }, { texcoord }
 		float Xvalues[4][2]
 		{
-			{ { floorf(m_absolutePosition.X)								},	{ uMin										} },
-			{ { floorf(m_absolutePosition.X + m_borderSize)					},	{ uMin + m_borderSize / framesWidthPixels	} },
-			{ { floorf(m_absolutePosition.X + m_size.Width - m_borderSize)	},	{ uMax - m_borderSize / framesWidthPixels	} },
-			{ { floorf(m_absolutePosition.X + m_size.Width)					},	{ uMax										} }
+			{ { floorf(m_absolutePosition.x)								},	{ uMin										} },
+			{ { floorf(m_absolutePosition.x + m_borderSize)					},	{ uMin + m_borderSize / framesWidthPixels	} },
+			{ { floorf(m_absolutePosition.x + m_size.width - m_borderSize)	},	{ uMax - m_borderSize / framesWidthPixels	} },
+			{ { floorf(m_absolutePosition.x + m_size.width)					},	{ uMax										} }
 		};
 		float Yvalues[4][2]
 		{
-			{ { floorf(m_absolutePosition.Y)								},	{ vMin										} },
-			{ { floorf(m_absolutePosition.Y + m_borderSize)					},	{ vMin + m_borderSize / framesHeightPixels	} },
-			{ { floorf(m_absolutePosition.Y + m_size.Height - m_borderSize)	},	{ vMax - m_borderSize / framesHeightPixels	} },
-			{ { floorf(m_absolutePosition.Y + m_size.Height)				},	{ vMax										} }
+			{ { floorf(m_absolutePosition.y)								},	{ vMin										} },
+			{ { floorf(m_absolutePosition.y + m_borderSize)					},	{ vMin + m_borderSize / framesHeightPixels	} },
+			{ { floorf(m_absolutePosition.y + m_size.height - m_borderSize)	},	{ vMax - m_borderSize / framesHeightPixels	} },
+			{ { floorf(m_absolutePosition.y + m_size.height)				},	{ vMax										} }
 		};
 
 		int rect = 0;
@@ -255,10 +256,10 @@ void UIImage::CalculateGeometry()
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 void UIImage::CheckMinimalSize()
 {
-	if (m_size.Width < m_borderSize * 2)
-		m_size.Width = m_borderSize * 2;
-	if (m_size.Height < m_borderSize * 2)
-		m_size.Height = m_borderSize * 2;
+	if (m_size.width < m_borderSize * 2)
+		m_size.width = m_borderSize * 2;
+	if (m_size.height < m_borderSize * 2)
+		m_size.height = m_borderSize * 2;
 }
 
 void UIImage::ConfirmShader()

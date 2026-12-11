@@ -6,7 +6,7 @@
 #include <map>
 #include <tuple>
 #include <nlohmann/json_fwd.hpp>
-#include "Vectors.h"
+#include "EngineMath.h"
 #include "VertexStructs.h"
 
 // --- CONSTANTS ---
@@ -20,7 +20,7 @@ struct MeshData
 {
 	std::vector<SPDNTVertex> vertices;
 	std::vector<unsigned int> indices;
-	DXFLOAT3 pivotPoint;
+	Vec3 pivotPoint;
 };
 
 // --- FORWARD DECLARATIONS ---
@@ -67,9 +67,9 @@ private:
 	~Parser() = delete;
 
 	// --- PRIVATE FUNCTIONS ---
-	static DXFLOAT3 ParseVertex(std::wistream& stream, std::vector<Vector3>& outPositions);
-	static void ParseTextureCoord(std::wistream& stream, std::vector<Vector2>& outTextureCoords);
-	static void ParseFace(std::wistream& stream, const std::vector<Vector3>& positions, const std::vector<Vector2>& textureCoords, std::map<VertexKey, unsigned int>& uniqueVertices, MeshData& outData);
+	static Vec3 ParseVertex(std::wistream& stream, std::vector<Vec3>& outPositions);
+	static void ParseTextureCoord(std::wistream& stream, std::vector<Vec2>& outTextureCoords);
+	static void ParseFace(std::wistream& stream, const std::vector<Vec3>& positions, const std::vector<Vec2>& textureCoords, std::map<VertexKey, unsigned int>& uniqueVertices, MeshData& outData);
 
 // - PROPERTIES -
 public:

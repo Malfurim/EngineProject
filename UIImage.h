@@ -23,8 +23,8 @@ class UIImage : public UIElement
 public:
 	// --- CONSTRUCTORS & DESTRUCTOR ---
 	UIImage();
-	UIImage(Position position, Size size);
-	UIImage(Position position, Size size, Color backgroundColor);
+	UIImage(Vec2 position, Vec2 size);
+	UIImage(Vec2 position, Vec2 size, Vec4 backgroundColor);
 	~UIImage() override;
 
 	// --- CORE FUNCTIONS ---
@@ -40,7 +40,7 @@ public:
 	void DisableAnimation();
 
 	// --- GETTERS & SETTERS ---
-	void SetSize(Size size) override;
+	void SetSize(Vec2 size) override;
 	void SetSize(float width, float height) override;
 	void SetImage(Texture* texture);
 

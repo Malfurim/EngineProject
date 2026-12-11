@@ -43,8 +43,13 @@ UserInterface::~UserInterface()
 
 void UserInterface::Update()
 {
+	m_windowHover = false;
 	for (auto* window : m_windows)
+	{
 		window->Update();
+		if (window->IsMouseOver())
+			m_windowHover = true;
+	}
 
 	if (!m_windowsToDestroy.empty())
 	{
@@ -191,16 +196,17 @@ bool UserInterface::MouseEvent(MouseButton mouseButton, InputEventType eventType
 
 	Interactive::RemoveFocus(FocusType::FOCUS_TYPE_UI);
 
+	/*
 	if (mouseButton == MouseButton::MOUSE_BUTTON_RIGHT && eventType == InputEventType::INPUT_EVENT_CLICK)
 	{
-		Position mouseDelta = MOUSEDELTA;
-		if (mouseDelta.X != 0.0f || mouseDelta.Y != 0.0f)
+		Vec2 mouseDelta = MOUSEDELTAUI;
+		if (mouseDelta.x != 0.0f || mouseDelta.y != 0.0f)
 		{
 			// active camera set rotation based on mouse move and move mouse back to origin
 			//SetPosition(GetPosition() + mouseDelta);
 		}
 	}
-
+	*/
 	return false;
 }
 

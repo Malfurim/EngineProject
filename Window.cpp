@@ -190,15 +190,17 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_KEYDOWN:
     {
-        if (wParam == VK_ESCAPE)
-        {
-            PostQuitMessage(0);
-        }
-
         INP->KeyDown((unsigned int)wParam);
         if (Interactive::GetFocus(FocusType::FOCUS_TYPE_UI) != nullptr)
         {
             Interactive::GetFocus(FocusType::FOCUS_TYPE_UI)->OnKeyDown((wchar_t)wParam);
+        }
+        else
+        {
+            if (wParam == VK_ESCAPE)
+            {
+                PostQuitMessage(0);
+            }
         }
         return 0;
     }

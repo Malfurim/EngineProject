@@ -293,19 +293,19 @@ void ResourceManager::LoadWindowStyles()
 		if (styleData.contains("BackgroundColor") && styleData["BackgroundColor"].is_array())
 		{
 			auto& color = styleData["BackgroundColor"];
-			style.backgroundColor = Color{color[0], color[1], color[2], color[3]};
+			style.backgroundColor = Vec4{color[0], color[1], color[2], color[3]};
 		}
 
 		if (styleData.contains("TitleBarColor") && styleData["TitleBarColor"].is_array())
 		{
 			auto& color = styleData["TitleBarColor"];
-			style.titleBarColor = Color{ color[0], color[1], color[2], color[3] };
+			style.titleBarColor = Vec4{ color[0], color[1], color[2], color[3] };
 		}
 
 		if (styleData.contains("BorderColor") && styleData["BorderColor"].is_array())
 		{
 			auto& color = styleData["BorderColor"];
-			style.borderColor = Color{ color[0], color[1], color[2], color[3] };
+			style.borderColor = Vec4{ color[0], color[1], color[2], color[3] };
 		}
 
 		std::wstring wStyleName = std::wstring(name.begin(), name.end());
@@ -315,23 +315,11 @@ void ResourceManager::LoadWindowStyles()
 
 void ResourceManager::UnloadAssets()
 {
-	for (auto& resource : m_staticMeshMap)
-	{
-		SAFE_DELETE(resource.second);
-	}
-	m_staticMeshMap.clear();
-
 	for (auto& resource : m_dynamicMeshMap)
 	{
 		SAFE_DELETE(resource.second.resource);
 	}
 	m_dynamicMeshMap.clear();
-
-	for (auto& resource : m_staticAnimatedMeshMap)
-	{
-		SAFE_DELETE(resource.second);
-	}
-	m_staticAnimatedMeshMap.clear();
 
 	for (auto& resource : m_dynamicAnimatedMeshMap)
 	{
@@ -339,46 +327,30 @@ void ResourceManager::UnloadAssets()
 	}
 	m_dynamicAnimatedMeshMap.clear();
 
-	for (auto& resource : m_staticMaterialMap)
-	{
-		SAFE_DELETE(resource.second);
-	}
-	m_staticMaterialMap.clear();
-
 	for (auto& resource : m_dynamicMaterialMap)
 	{
 		SAFE_DELETE(resource.second.resource);
 	}
 	m_dynamicMaterialMap.clear();
 
-	for (auto& resource : m_staticTextureMap)
-	{
-		SAFE_DELETE(resource.second);
-	}
-	m_staticTextureMap.clear();
-
 	for (auto& resource : m_dynamicTextureMap)
 	{
 		SAFE_DELETE(resource.second.resource);
 	}
 	m_dynamicTextureMap.clear();
+
+	SAFE_DELETE_MAP(m_staticMeshMap);
+	SAFE_DELETE_MAP(m_staticAnimatedMeshMap);
+	SAFE_DELETE_MAP(m_staticMaterialMap);
+	SAFE_DELETE_MAP(m_staticTextureMap);
 }
 
 void ResourceManager::ClearCache()
 {
 	UnloadAssets();
 
-	for (auto& resource : m_fontMap)
-	{
-		SAFE_DELETE(resource.second);
-	}
-	m_fontMap.clear();
-
-	for (auto& resource : m_shaderMap)
-	{
-		SAFE_DELETE(resource.second);
-	}
-	m_shaderMap.clear();
+	SAFE_DELETE_MAP(m_fontMap);
+	SAFE_DELETE_MAP(m_shaderMap);
 }
 
 bool ResourceManager::CompareStaticDirectories(std::wstring path)

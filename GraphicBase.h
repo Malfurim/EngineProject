@@ -1,10 +1,9 @@
 #pragma once
 
 // --- INCLUDES ---
-#include "DXMath.h"
 #include "VertexStructs.h"
 #include "Interactive.h"
-#include "Color.h"
+#include "EngineMath.h"
 
 // --- CONSTANTS ---
 
@@ -48,11 +47,11 @@ public:
 	// --- CORE FUNCTIONS ---
 	// bool Initialize();
 	virtual void Update();
-	virtual void Render(DXMATRIX worldMatrix, DXMATRIX viewMatrix, DXMATRIX projectionMatrix);
+	virtual void Render(Mat4x4 worldMatrix, Mat4x4 viewMatrix, Mat4x4 projectionMatrix);
 
 	// --- PUBLIC VIRTUAL FUNCTIONS ---
 
-
+	
 	// --- CLASS API ---
 	void Invalidate() { m_updateFlags = UpdateFlag::UPDATE_ALL; }
 	void Invalidate(UpdateFlag flag) { m_updateFlags |= flag; }
@@ -60,8 +59,8 @@ public:
 	bool IsInvalidated(UpdateFlag flag) const { return (m_updateFlags & flag) != 0; }
 
 	// --- GETTERS & SETTERS ---
-	Color GetBackgroundColor() const { return m_backgroundColor; }
-	void SetBackgroundColor(Color color);
+	Vec4 GetBackgroundColor() const { return m_backgroundColor; }
+	void SetBackgroundColor(Vec4 color);
 
 	// --- STATIC CLASS API ---
 	
@@ -76,7 +75,7 @@ protected:
 	// --- PROTECTED FUNCTIONS ---
 	void Validate(UpdateFlag flag) { m_updateFlags &= ~flag; }
 	void UpdateGeometry();
-	void UpdateColors(Color borderColor = { 0.0f, 0.0f, 0.0f, 0.0 });
+	void UpdateColors(Vec4 borderColor = { 0.0f, 0.0f, 0.0f, 0.0 });
 	bool LoadBuffers();
 	bool SetVertexBufferBackground();
 	bool LoadBackgroundBuffer();
@@ -112,7 +111,7 @@ protected:
 
 	// --- INTERNAL COMPONENT DATA ---
 	BackgroundType m_background{ BACKGROUND_NONE };
-	Color m_backgroundColor{ 0.0f, 0.0f, 0.0f, 0.0f };
+	Vec4 m_backgroundColor{ 0.0f, 0.0f, 0.0f, 0.0f };
 
 	ID3D11Buffer* m_vertexBuffer{ nullptr };
 	ID3D11Buffer* m_vertexBufferBackground{ nullptr };

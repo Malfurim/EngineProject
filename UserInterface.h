@@ -56,6 +56,7 @@ public:
 	// --- GETTERS & SETTERS ---
 	UIWindow* GetWindow(int index);
 	void SetToFront(UIWindow* window);
+	bool IsWindowHover() const { return m_windowHover; }
 
 	// --- STATIC CLASS API ---
 	static UserInterface* Instance();
@@ -108,7 +109,7 @@ private:
 
 
 	// --- PRIVATE COMPONENT STATES ---
-
+	bool m_windowHover{ false };
 
 	// --- PRIVATE COMPONENT DATA ---
 	std::vector<UIWindow*> m_windows;

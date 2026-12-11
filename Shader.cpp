@@ -1,7 +1,9 @@
 #include "Shader.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <d3d11.h>
 #include <d3dcompiler.h>
+#include <DirectXMath.h>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -102,16 +104,16 @@ void Shader::Render(unsigned int indexCount)
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 //	GETTERS & SETTERS										//
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
-bool Shader::SetShaderParameters(DXMATRIX worldMatrix, DXMATRIX viewMatrix, DXMATRIX projectionMatrix)
+bool Shader::SetShaderParameters(const Mat4x4& worldMatrix, const Mat4x4& viewMatrix, const Mat4x4& projectionMatrix)
 {
 	HRESULT result;
 	D3D11_MAPPED_SUBRESOURCE mappedResource;
 	MatrixBufferType* dataPtr;
 
 	// Transport all matrices
-	worldMatrix = XMMatrixTranspose(worldMatrix);
-	viewMatrix = XMMatrixTranspose(viewMatrix);
-	projectionMatrix = XMMatrixTranspose(projectionMatrix);
+	DirectX::XMMATRIX DXworldMatrix = DirectX::XMMatrixTranspose(worldMatrix);
+	DirectX::XMMATRIX DXviewMatrix = DirectX::XMMatrixTranspose(viewMatrix);
+	DirectX::XMMATRIX DXprojectionMatrix = DirectX::XMMatrixTranspose(projectionMatrix);
 
 	// Lock buffer
 	result = DXDEVICECONTEXT->Map(m_matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
@@ -121,9 +123,9 @@ bool Shader::SetShaderParameters(DXMATRIX worldMatrix, DXMATRIX viewMatrix, DXMA
 	}
 
 	dataPtr = (MatrixBufferType*)mappedResource.pData;
-	dataPtr->worldMatrix = worldMatrix;
-	dataPtr->viewMatrix = viewMatrix;
-	dataPtr->projectionMatrix = projectionMatrix;
+	dataPtr->worldMatrix = DXworldMatrix;
+	dataPtr->viewMatrix = DXviewMatrix;
+	dataPtr->projectionMatrix = DXprojectionMatrix;
 
 	// Unlock buffer
 	DXDEVICECONTEXT->Unmap(m_matrixBuffer, 0);
@@ -140,6 +142,33 @@ bool Shader::SetShaderParameters(ID3D11ShaderResourceView* texture)
 		return false;
 
 	DXDEVICECONTEXT->PSSetShaderResources(0, 1, &texture);
+	return true;
+}
+
+bool Shader::SetShaderParameters(const Vec3& lightDirection, const Vec4& lightColor)
+{
+	HRESULT result;
+	D3D11_MAPPED_SUBRESOURCE mappedResource;
+	LightBufferType* dataPtr;
+
+	// Lock buffer
+	result = DXDEVICECONTEXT->Map(m_lightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+	if (FAILED(result))
+	{
+		return false;
+	}
+
+	dataPtr = (LightBufferType*)mappedResource.pData;
+	dataPtr->lightDirection = lightDirection;
+	dataPtr->lightColor = lightColor;
+	dataPtr->padding = 0.0f;
+
+	// Unlock buffer
+	DXDEVICECONTEXT->Unmap(m_lightBuffer, 0);
+
+	// Update the values in the shader
+	DXDEVICECONTEXT->PSSetConstantBuffers(0, 1, &m_lightBuffer);
+
 	return true;
 }
 
@@ -203,7 +232,7 @@ bool Shader::InitializeShaderComponents(ID3D10Blob* vertexShaderBuffer, ID3D10Bl
 	result = DXDEVICE->CreateBuffer(&matrixBufferDesc, nullptr, &m_matrixBuffer);
 	if (FAILED(result))
 	{
-		MessageBox(NULL, L"failed on matrix", L"fail", MB_OK);
+		MessageBox(NULL, L"failed on matrix buffer", L"fail", MB_OK);
 		return false;
 	}
 
@@ -229,6 +258,27 @@ bool Shader::InitializeShaderComponents(ID3D10Blob* vertexShaderBuffer, ID3D10Bl
 		result = DXDEVICE->CreateSamplerState(&samplerDesc, &m_samplerState);
 		if (FAILED(result))
 		{
+			MessageBox(NULL, L"failed on sampler state", L"fail", MB_OK);
+			return false;
+		}
+	}
+
+	if (m_layoutFlags & VertexFlag::VERTEX_NORMAL)
+	{
+		// Setup the matrix buffer description
+		D3D11_BUFFER_DESC lightBufferDesc{};
+		lightBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		lightBufferDesc.ByteWidth = sizeof(LightBufferType);
+		lightBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		lightBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		lightBufferDesc.MiscFlags = 0;
+		lightBufferDesc.StructureByteStride = 0;
+
+		// Create the constant buffer pointer
+		result = DXDEVICE->CreateBuffer(&lightBufferDesc, nullptr, &m_lightBuffer);
+		if (FAILED(result))
+		{
+			MessageBox(NULL, L"failed on light buffer", L"fail", MB_OK);
 			return false;
 		}
 	}
@@ -315,7 +365,7 @@ ID3D10Blob* Shader::CompileShader(const std::string& shaderCode, const char* ent
 	{
 		if (errorMessage)
 		{
-			OutputShaderErrorMessage(errorMessage, WINDOWHWND, L"Shader ERROR");
+			OutputShaderErrorMessage(errorMessage, L"Shader ERROR");
 		}
 		else
 		{
@@ -388,7 +438,7 @@ bool Shader::InitializeLayout(ID3D10Blob* vertexShaderBuffer)
 	return true;
 }
 
-void Shader::OutputShaderErrorMessage(ID3D10Blob* errorMessage, HWND hwnd, LPCWSTR shaderFileName)
+void Shader::OutputShaderErrorMessage(ID3D10Blob* errorMessage, const wchar_t* shaderFileName)
 {
 	char* compileErrors = (char*)errorMessage->GetBufferPointer();
 	unsigned long bufferSize = errorMessage->GetBufferSize();
@@ -410,7 +460,7 @@ void Shader::OutputShaderErrorMessage(ID3D10Blob* errorMessage, HWND hwnd, LPCWS
 	errorMessage->Release();
 	errorMessage = nullptr;
 
-	MessageBox(hwnd, L"Error compiling shader. Check shader-error.txt for message.", shaderFileName, MB_OK);
+	MessageBox(nullptr, L"Error compiling shader. Check shader-error.txt for message.", shaderFileName, MB_OK);
 }
 
 std::string Shader::LoadShaderSourceFile(const std::wstring& filename)

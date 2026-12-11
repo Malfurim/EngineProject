@@ -1,6 +1,7 @@
 #include "Font.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <d3d11.h>
 #include <fstream>
 #include <sstream>
 #include "Utils.h"

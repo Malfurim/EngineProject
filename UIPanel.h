@@ -22,8 +22,8 @@ class UIPanel : public UIElement
 public:
 	// --- CONSTRUCTORS & DESTRUCTOR ---
 	UIPanel();
-	UIPanel(Position position, Size size);
-	UIPanel(Position position, Size size, Color backgroundColor);
+	UIPanel(Vec2 position, Vec2 size);
+	UIPanel(Vec2 position, Vec2 size, Vec4 backgroundColor);
 	~UIPanel() override;
 
 	// --- CORE FUNCTIONS ---

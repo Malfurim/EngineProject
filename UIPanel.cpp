@@ -22,11 +22,11 @@ UIPanel::UIPanel() : UIPanel({ 0,0 }, { 0,0 }, { 0, 0, 0, 0 })
 {
 }
 
-UIPanel::UIPanel(Position position, Size size) : UIPanel(position, size, { 0, 0, 0, 0 })
+UIPanel::UIPanel(Vec2 position, Vec2 size) : UIPanel(position, size, { 0, 0, 0, 0 })
 {
 }
 
-UIPanel::UIPanel(Position position, Size size, Color backgroundColor) : UIElement(position, size, backgroundColor)
+UIPanel::UIPanel(Vec2 position, Vec2 size, Vec4 backgroundColor) : UIElement(position, size, backgroundColor)
 {
     EnsureVertexMemory(sizeof(SPVertex), 4, 6, 0);
 }

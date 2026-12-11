@@ -1,11 +1,12 @@
 #include "UIText.h"
 
 // --- ADDITIONAL INCLUDES ---
+#include <d3d11.h>
 #include <sstream>
 #include "ResourceManager.h"
 #include "DirectXManager.h"
 #include "TimerManager.h"
-#include "FontShader.h"
+#include "Shader.h"
 #include "Font.h"
 #include "Deleters.h"
 #include "Utils.h"
@@ -28,11 +29,11 @@ UIText::UIText() : UIText({ 0, 0 }, { 0, 0 }, nullptr)
 {
 }
 
-UIText::UIText(Position position, Size size) : UIText(position, size, nullptr)
+UIText::UIText(Vec2 position, Vec2 size) : UIText(position, size, nullptr)
 {
 }
 
-UIText::UIText(Position position, Size size, Font* font) : UIElement(position, size)
+UIText::UIText(Vec2 position, Vec2 size, Font* font) : UIElement(position, size)
 {
     ConfirmShader();
     EnsureVertexMemory(sizeof(SPDTVertex), 4, 6, 0);
@@ -204,7 +205,7 @@ void UIText::OnKeyDown(wchar_t key)
         break;
 
     case VK_UP:
-        if (m_cursorPosition.Y - m_fontHeight.totalHeight < m_textTop)
+        if (m_cursorPosition.y - m_fontHeight.totalHeight < m_textTop)
         {
             m_cursorIndex = 0;
             m_updateCursorPosition = true;
@@ -212,7 +213,7 @@ void UIText::OnKeyDown(wchar_t key)
         }
         else
         {
-            m_cursorPosition.Y -= m_fontHeight.totalHeight;
+            m_cursorPosition.y -= m_fontHeight.totalHeight;
             m_updateCursorPosition = false;
             m_locateCursorIndex = true;
             Invalidate(UpdateFlag::UPDATE_TEXT);
@@ -220,7 +221,7 @@ void UIText::OnKeyDown(wchar_t key)
         break;
 
     case VK_DOWN:
-        if (m_cursorPosition.Y + m_fontHeight.totalHeight > m_textBottom - m_fontHeight.totalHeight)
+        if (m_cursorPosition.y + m_fontHeight.totalHeight > m_textBottom - m_fontHeight.totalHeight)
         {
             m_cursorIndex = m_text.length();
             m_updateCursorPosition = true;
@@ -228,7 +229,7 @@ void UIText::OnKeyDown(wchar_t key)
         }
         else
         {
-            m_cursorPosition.Y += m_fontHeight.totalHeight;
+            m_cursorPosition.y += m_fontHeight.totalHeight;
             m_updateCursorPosition = false;
             m_locateCursorIndex = true;
             Invalidate(UpdateFlag::UPDATE_TEXT);
@@ -312,7 +313,7 @@ void UIText::SetFontSizeTotal(float size)
     Invalidate(UpdateFlag::UPDATE_TEXT);
 }
 
-void UIText::SetFontColor(Color color)
+void UIText::SetFontColor(Vec4 color)
 {
     if (m_fontColor == color)
         return;
@@ -320,7 +321,7 @@ void UIText::SetFontColor(Color color)
     Invalidate(UpdateFlag::UPDATE_TEXT);
 }
 
-void UIText::SetCursorColor(Color color)
+void UIText::SetCursorColor(Vec4 color)
 {
     if (m_cursorColor == color)
         return;
@@ -373,8 +374,8 @@ void UIText::SetMaxLength(int length)
 // ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** //
 void UIText::LeftClickInternal(float mouseX, float mouseY)
 {
-    m_cursorPosition.X = mouseX;
-    m_cursorPosition.Y = mouseY;
+    m_cursorPosition.x = mouseX;
+    m_cursorPosition.y = mouseY;
     m_updateCursorPosition = true;
     m_locateCursorIndex = true;
     Invalidate(UpdateFlag::UPDATE_TEXT);
@@ -417,12 +418,12 @@ void UIText::CalculateGeometry()
     float scale = m_fontHeight.capHeight / m_font->GetFontHeight().capHeight;
 
     float top = GetVerticalStartPosition(lines.size());
-    Position cursorPosition = { 0.0f, top };
+    Vec2 cursorPosition = { 0.0f, top };
     // If text empty, put cursor in alignment start
     if (m_text.empty())
     {
-        cursorPosition.X = GetHorizontalStartPosition(L"");
-        cursorPosition.Y = GetVerticalStartPosition(1);
+        cursorPosition.x = GetHorizontalStartPosition(L"");
+        cursorPosition.y = GetVerticalStartPosition(1);
     }
 
     // Get top and bottom Y of rendered text
@@ -430,7 +431,7 @@ void UIText::CalculateGeometry()
     m_textBottom = top + lines.size() * m_fontHeight.totalHeight;
 
     // Set max distance for distance check from cursor position to currently rendered character
-    float currentDistance = m_size.Width * m_size.Width + (m_size.Height * m_fontHeight.totalHeight) * (m_size.Height * m_fontHeight.totalHeight);
+    float currentDistance = m_size.width * m_size.width + (m_size.height * m_fontHeight.totalHeight) * (m_size.height * m_fontHeight.totalHeight);
 
     // Go through each line
     for (const auto& line : lines)
@@ -446,13 +447,13 @@ void UIText::CalculateGeometry()
             if (m_locateCursorIndex)
             {
                 // Check if the cursor position is in character's render rectangle
-                bool hitX = (m_cursorPosition.X >= left && m_cursorPosition.X < left + renderWidth);
-                bool hitY = (m_cursorPosition.Y >= top && m_cursorPosition.Y < top + m_fontHeight.totalHeight);
+                bool hitX = (m_cursorPosition.x >= left && m_cursorPosition.x < left + renderWidth);
+                bool hitY = (m_cursorPosition.y >= top && m_cursorPosition.y < top + m_fontHeight.totalHeight);
 
                 if (hitX && hitY)
                 {
                     // If on left side and slightly on right, get character's index, else get next character on right
-                    if (m_cursorPosition.X < left + (renderWidth * 0.6f))
+                    if (m_cursorPosition.x < left + (renderWidth * 0.6f))
                         m_cursorIndex = index;
                     else
                         m_cursorIndex = index + 1;
@@ -463,10 +464,10 @@ void UIText::CalculateGeometry()
                 if (m_locateCursorIndex)
                 {
                     // Calculate left and right render position of the character
-                    float distanceLeft = m_cursorPosition.X - left;
-                    float distanceRight = m_cursorPosition.X - (left + renderWidth);
+                    float distanceLeft = m_cursorPosition.x - left;
+                    float distanceRight = m_cursorPosition.x - (left + renderWidth);
                     // Calculate Y distance for Pythagorean formula
-                    float distanceY = ((m_cursorPosition.Y - top) * m_fontHeight.totalHeight) * ((m_cursorPosition.Y - top) * m_fontHeight.totalHeight);
+                    float distanceY = ((m_cursorPosition.y - top) * m_fontHeight.totalHeight) * ((m_cursorPosition.y - top) * m_fontHeight.totalHeight);
 
                     // Calculate real left and right distances using Pythagorean formula (X * X) + Y from above
                     distanceLeft = distanceLeft * distanceLeft + distanceY;
@@ -502,7 +503,7 @@ void UIText::CalculateGeometry()
         // If cursor position doesn't hit character, check if it hits empty line through Y position
         if (m_locateCursorIndex)
         {
-            if (m_cursorPosition.Y >= top && m_cursorPosition.Y < top + m_fontHeight.totalHeight && line.empty())
+            if (m_cursorPosition.y >= top && m_cursorPosition.y < top + m_fontHeight.totalHeight && line.empty())
             {
                 m_cursorIndex = index;
                 m_locateCursorIndex = false;
@@ -533,7 +534,7 @@ void UIText::CalculateGeometry()
     if (IsFocused())
     {
         CharacterData cursorData = m_font->GetCharacter('|');
-        SetVertices(cursorIndex, floorf(cursorPosition.X), floorf(cursorPosition.Y), floorf(cursorData.size * scale), cursorData, m_cursorColor);
+        SetVertices(cursorIndex, floorf(cursorPosition.x), floorf(cursorPosition.y), floorf(cursorData.size * scale), cursorData, m_cursorColor);
     }
 
     // If update cursor position requested, set cursor position from indexed character
@@ -604,7 +605,7 @@ void UIText::SetVertices(unsigned long vertexStartIndex, float left, float top, 
     SetVertices(vertexStartIndex, left, top, width, data, m_fontColor);
 }
 
-void UIText::SetVertices(unsigned long vertexStartIndex, float left, float top, float width, const CharacterData& data, const Color& color)
+void UIText::SetVertices(unsigned long vertexStartIndex, float left, float top, float width, const CharacterData& data, const Vec4& color)
 {
     SPDTVertex* vertices = (SPDTVertex*)m_vertices;
 
@@ -628,9 +629,9 @@ void UIText::SetVertices(unsigned long vertexStartIndex, float left, float top, 
 float UIText::GetVerticalStartPosition(size_t lineCount) const
 {
     float verticalSpace = (lineCount == 1)
-        ? (m_size.Height - m_fontHeight.capHeight)
-        : (m_size.Height - lineCount * m_fontHeight.totalHeight);
-    float top = m_absolutePosition.Y;
+        ? (m_size.height - m_fontHeight.capHeight)
+        : (m_size.height - lineCount * m_fontHeight.totalHeight);
+    float top = m_absolutePosition.y;
     if (m_verticalAlign == VERTICAL_TEXT_ALIGNMENT_MIDDLE)
         top += (verticalSpace * 0.5f);
     if (m_verticalAlign == VERTICAL_TEXT_ALIGNMENT_BOTTOM)
@@ -642,12 +643,12 @@ float UIText::GetVerticalStartPosition(size_t lineCount) const
 
 float UIText::GetHorizontalStartPosition(const std::wstring& line) const
 {
-    float horizontalSpace = m_size.Width - CalculateLineWidth(line);
+    float horizontalSpace = m_size.width - CalculateLineWidth(line);
     if (m_horizontalAlign == HORIZONTAL_TEXT_ALIGNMENT_CENTER)
-        return m_absolutePosition.X + (horizontalSpace * 0.5f);
+        return m_absolutePosition.x + (horizontalSpace * 0.5f);
     if (m_horizontalAlign == HORIZONTAL_TEXT_ALIGNMENT_RIGHT)
-        return m_absolutePosition.X + horizontalSpace;
-    return m_absolutePosition.X;
+        return m_absolutePosition.x + horizontalSpace;
+    return m_absolutePosition.x;
 }
 
 void UIText::EnsureInputState()

@@ -25,7 +25,7 @@ UIButton::UIButton() : UIButton({ 0,0 }, { 0,0 })
 {
 }
 
-UIButton::UIButton(Position position, Size size) : UIPanel(position, size)
+UIButton::UIButton(Vec2 position, Vec2 size) : UIPanel(position, size)
 {
 	m_interactive = true;
 	EnsureVertexMemory(sizeof(SPVertex), 4, 6, 0);
@@ -117,7 +117,7 @@ void UIButton::SetFontSizeTotal(float size)
 	m_text->SetFontSizeTotal(size);
 }
 
-void UIButton::SetFontColor(Color color)
+void UIButton::SetFontColor(Vec4 color)
 {
 	EnsureTextObject();
 	m_text->SetFontColor(color);
@@ -146,7 +146,7 @@ void UIButton::SetImage(Texture* texture, ButtonState state)
 	m_imageChange = true;
 }
 
-void UIButton::SetBackgroundColor(Color color)
+void UIButton::SetBackgroundColor(Vec4 color)
 {
 	for (auto& stateColor : m_backgroundColor)
 	{
@@ -155,14 +155,14 @@ void UIButton::SetBackgroundColor(Color color)
 	m_colorChange = true;
 }
 
-void UIButton::SetBackgroundColor(Color color, ButtonState state)
+void UIButton::SetBackgroundColor(Vec4 color, ButtonState state)
 {
 	m_backgroundColor[state] = color;
 	if (m_buttonState == state)
 		m_colorChange = true;
 }
 
-void UIButton::SetBorderColor(Color color)
+void UIButton::SetBorderColor(Vec4 color)
 {
 	for (auto& stateBorderColor : m_borderColor)
 	{
@@ -171,7 +171,7 @@ void UIButton::SetBorderColor(Color color)
 	m_colorChange = true;
 }
 
-void UIButton::SetBorderColor(Color color, ButtonState state)
+void UIButton::SetBorderColor(Vec4 color, ButtonState state)
 {
 	m_borderColor[state] = color;
 	if (m_buttonState == state)

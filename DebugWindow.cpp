@@ -130,10 +130,10 @@ void DebugWindow::EnsureTextBlocks()
 		return;
 
 	float padding = 4.0f;
-	Size size = { (SCREEN_WIDTH / m_textColumns) - padding * 2.0f,
+	Vec2 size = { (SCREEN_WIDTH / m_textColumns) - padding * 2.0f,
 				  (SCREEN_HEIGHT / m_textRows) - padding * 2.0f };
-	Position blockPosition = { SCREEN_WIDTH / m_textColumns,
-						       SCREEN_HEIGHT / m_textRows };
+	Vec2 blockPosition = { (float)SCREEN_WIDTH / m_textColumns,
+							   (float)SCREEN_HEIGHT / m_textRows };
 
 	unsigned int numBlocks = m_textRows * m_textColumns;
 	std::vector<UIText*> newBlocks(numBlocks, nullptr);
@@ -142,7 +142,7 @@ void DebugWindow::EnsureTextBlocks()
 		unsigned int row = i / m_textColumns;
 		unsigned int column = i % m_textColumns;
 		unsigned int oldVectorIndex = row * m_prevColumns + column;
-		Position position = { blockPosition.X * column + padding, blockPosition.Y * row + padding};
+		Vec2 position = { blockPosition.x * column + padding, blockPosition.y * row + padding};
 
 		if (column < m_prevColumns && row < m_prevRows)
 		{
