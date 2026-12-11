@@ -132,6 +132,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="ARCHITECTURE.md" />
     <None Include="assets\styles.json" />
   </ItemGroup>
   <ItemGroup>
